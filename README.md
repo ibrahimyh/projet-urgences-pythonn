@@ -9,7 +9,7 @@ L'idée est de pouvoir enregistrer un patient, créer un passage lorsqu'il arriv
 On prévoit d'utiliser :
 - Python pour le fonctionnement du programme ;
 - Tkinter pour l'interface graphique ;
-- SQLite pour enregistrer les informations ;
+- SQLite/SQLmode pour enregistrer les informations ;
 - JSON pour les questions du questionnaire.
 
 Toutes les données utilisées seront fictives : c'est un projet de cours, pas un logiciel médical.
