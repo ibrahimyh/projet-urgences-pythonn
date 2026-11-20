@@ -11,7 +11,7 @@ class Symptome(SQLModel, table=True):
         if not self.libelle.strip():
             raise ValueError("Le libellé du symptôme est obligatoire.")
 
-    # ---------- Méthodes d'instance ----------
+    
     def ajouter_symptome(self, session: Session) -> "Symptome":
         self.verifier()
         # Éviter les doublons : même libellé (sans tenir compte des majuscules)
@@ -38,7 +38,7 @@ class Symptome(SQLModel, table=True):
         session.delete(self)
         session.commit()
 
-    # ---------- Méthodes de classe ----------
+    
     @classmethod
     def obtenir(cls, session: Session, id_symptome: int) -> "Symptome | None":
         return session.get(cls, id_symptome)
