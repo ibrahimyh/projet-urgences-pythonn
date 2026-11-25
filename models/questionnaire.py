@@ -37,12 +37,12 @@ class Reponse:
 
 @dataclass
 class Priorite:
-    id_priorite: int
-    niveau: str
-    discription: str
-    couleur: str 
+    id_priorite: int #1
+    niveau: str #P1
+    discription: str #urgent
+    couleur: str #rouge
 
-    def ajouter_couleur(self,couleur):
+    
        
 
     
@@ -74,9 +74,16 @@ class Question :
   libelle:str
   ordre_dans_questionnaire:int
   obligatoire:bool
-  
+  choix :dict = field(default_factory = dict) #choix=> {"oui" :0,"non":10}
+
   def verifier_reponses(self,reponse):
     if self.obligatoire and (reponse is None or reponse.strip()==""):
-      return False
+      return not self.obligatoire 
     return True
-    
+
+   #   recuperer le point de la reponse qui es deja stocké dans le dictionnaire choix dans la class question
+  def point_pour(self,reponse):
+   if reponse not in self.choix:
+      raise ValueError("Réponse invalide")
+   return self.choix[reponse]   # choix={reponse:point} donc on recupére point
+  
