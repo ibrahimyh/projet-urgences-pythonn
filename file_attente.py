@@ -13,7 +13,10 @@ class FileAttente:
         if type(priorite) is not int or priorite not in (1, 2, 3, 4):
             raise ValueError("La priorité doit être un entier de 1 à 4.")
         if arrivee is None:
-            arrivee = datetime.now()
+            if hasattr(passage, "date_arrivee") and hasattr(passage, "heure_arrivee"):
+                arrivee = datetime.combine(passage.date_arrivee, passage.heure_arrivee)
+            else:
+                arrivee = datetime.now()
         if not isinstance(arrivee, datetime) or arrivee.tzinfo is not None:
             raise ValueError("L'arrivée doit être une date datetime sans fuseau horaire.")
         element = (priorite, arrivee, self.ordre, passage)

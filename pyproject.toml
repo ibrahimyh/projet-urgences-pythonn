@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gestion-urgences"
+version = "0.1.0"
+description = "Simulation pédagogique de la gestion des urgences"
+requires-python = ">=3.11"
+dependencies = ["sqlmodel==0.0.50"]
+
+[tool.setuptools]
+py-modules = ["base_donnees", "box", "consultation", "file_attente", "exemple"]

@@ -27,3 +27,8 @@ class Consultation:
             self.heure_fin = datetime.now()
             return True
         return False
+
+    def calculer_duree(self):
+        if self.heure_debut is None or self.heure_fin is None:
+            return None
+        return self.heure_fin - self.heure_debut
