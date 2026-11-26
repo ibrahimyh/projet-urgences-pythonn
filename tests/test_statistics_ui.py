@@ -1,0 +1,104 @@
+from sqlmodel import Session, SQLModel, create_engine
+
+from models.box import Box
+from models.evaluation import Evaluation
+from models.Passage import Passage
+from models.patient import Patient  # noqa: F401  (Passage est lié à Patient)
+from models.priorite import Priorite
+from services.statistics import box_occupancy, count_by_priority, count_by_status, refresh_dashboard
+from ui.navigation import Navigator
+from ui.formatting import couleur_priorite
+
+
+def creer_session():
+    engine = create_engine("sqlite://")  # base temporaire, en mémoire
+    SQLModel.metadata.create_all(engine)
+    return Session(engine)
+
+
+def ajouter(session, statut):
+    session.add(Passage(id_patient=1, motif="test", statut=statut))
+    session.commit()
+
+
+def test_base_vide():
+    session = creer_session()
+    assert count_by_status(session) == {
+        "EN_ATTENTE": 0,
+        "EN_CONSULTATION": 0,
+        "TERMINE": 0,
+    }
+
+
+def test_avec_des_passages():
+    session = creer_session()
+    ajouter(session, "EN_ATTENTE")
+    ajouter(session, "EN_ATTENTE")
+    ajouter(session, "TERMINE")
+
+    assert count_by_status(session) == {
+        "EN_ATTENTE": 2,
+        "EN_CONSULTATION": 0,
+        "TERMINE": 1,
+    }
+
+
+def test_boxes_aucun_box():
+    session = creer_session()
+    assert box_occupancy(session) == {"total": 0, "occupes": 0, "libres": 0, "taux": 0.0}
+
+
+def test_boxes_avec_des_boxes():
+    session = creer_session()
+    session.add(Box(libre=False))
+    session.add(Box(libre=True))
+    session.add(Box(libre=True))
+    session.add(Box(libre=True))
+    session.commit()
+
+    assert box_occupancy(session) == {"total": 4, "occupes": 1, "libres": 3, "taux": 0.25}
+
+
+def test_priorites_base_vide():
+    session = creer_session()
+    assert count_by_priority(session) == {"P1": 0, "P2": 0, "P3": 0, "P4": 0}
+
+
+def test_priorites_avec_des_evaluations():
+    session = creer_session()
+    session.add(Priorite(id_priorite=1, niveau="P1"))
+    session.add(Priorite(id_priorite=2, niveau="P2"))
+    session.add(Evaluation(id_passage=100, id_priorite=2))
+    session.add(Evaluation(id_passage=101, id_priorite=1))
+    session.add(Evaluation(id_passage=102, id_priorite=2))
+    session.commit()
+
+    assert count_by_priority(session) == {"P1": 1, "P2": 2, "P3": 0, "P4": 0}
+def test_navigation_ecran_connu():
+    nav = Navigator()
+    nav.register("dashboard", "Tableau de bord")
+    assert nav.show_screen("dashboard") == "Tableau de bord"
+    assert nav.courant == "dashboard"
+
+
+def test_navigation_ecran_inconnu():
+    nav = Navigator()
+    try:
+        nav.show_screen("nimporte-quoi")
+        assert False, "Une erreur était attendue"
+    except ValueError:
+        pass
+
+
+def test_refresh_dashboard_base_vide():
+    session = creer_session()
+    resultat = refresh_dashboard(session)
+    assert resultat["par_statut"]["EN_ATTENTE"] == 0
+    assert resultat["par_priorite"] == {"P1": 0, "P2": 0, "P3": 0, "P4": 0}
+    assert resultat["boxes"]["total"] == 0
+
+
+def test_couleur_priorite():
+    assert couleur_priorite("P1") == "red"
+    assert couleur_priorite("P4") == "green"
+    assert couleur_priorite("P9") == "white"
