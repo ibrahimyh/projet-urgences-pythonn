@@ -16,3 +16,6 @@ def creer_moteur(chemin):
 
 def creer_tables(moteur):
     SQLModel.metadata.create_all(moteur)
+    for table in SQLModel.metadata.tables.values():
+        for index in table.indexes:
+            index.create(moteur, checkfirst=True)

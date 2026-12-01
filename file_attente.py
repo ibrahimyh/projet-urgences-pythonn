@@ -10,8 +10,18 @@ class FileAttente:
         self.ordre = 0
 
     def ajouter_passage(self, passage, priorite=4, arrivee=None):
+        if getattr(passage, "statut", "EN_ATTENTE") != "EN_ATTENTE":
+            raise ValueError("Seul un passage en attente peut être ajouté à la file.")
+        if priorite in ("P1", "P2", "P3", "P4"):
+            priorite = int(priorite[1])
         if type(priorite) is not int or priorite not in (1, 2, 3, 4):
             raise ValueError("La priorité doit être un entier de 1 à 4.")
+        id_passage = getattr(passage, "id_passage", None)
+        for element in self.passage:
+            if element[3] is passage:
+                raise ValueError("Ce passage est déjà dans la file d'attente.")
+            if id_passage is not None and getattr(element[3], "id_passage", None) == id_passage:
+                raise ValueError("Ce passage est déjà dans la file d'attente.")
         if arrivee is None:
             if hasattr(passage, "date_arrivee") and hasattr(passage, "heure_arrivee"):
                 arrivee = datetime.combine(passage.date_arrivee, passage.heure_arrivee)
@@ -23,9 +33,15 @@ class FileAttente:
         heapq.heappush(self.passage, element)
         self.ordre += 1
 
-    def afficher_passages(self):
+    def lister_passages(self):
+        passages = []
         for element in sorted(self.passage):
-            print(element[3])
+            passages.append(element[3])
+        return passages
+
+    def afficher_passages(self):
+        for passage in self.lister_passages():
+            print(passage)
 
     def voir_prochain_passage(self):
         if self.passage:
@@ -47,12 +63,29 @@ class FileAttente:
                 return True
         return False
 
-    def prendre_en_charge(self, box):
+    def prendre_en_charge(self, box, session=None):
         if not self.passage:
             return None
         passage = self.voir_prochain_passage()
-        consultation = Consultation(passage, box)
-        if consultation.demarrer():
-            self.prochain_passage()
-            return consultation
-        return None
+        if hasattr(passage, "id_passage") and session is None:
+            raise ValueError("Une session est nécessaire pour prendre en charge ce passage.")
+        try:
+            if session is not None:
+                from consultation_enregistree import ConsultationEnregistree
+
+                session.refresh(passage)
+                session.refresh(box)
+                enregistrement = ConsultationEnregistree.obtenir_par_passage(session, passage.id_passage)
+                if enregistrement is not None:
+                    raise ValueError("Ce passage possède déjà une consultation.")
+            consultation = Consultation(passage, box)
+            if not consultation.demarrer():
+                return None
+            if session is not None:
+                consultation.enregistrer(session)
+        except Exception:
+            if session is not None:
+                session.rollback()
+            raise
+        self.prochain_passage()
+        return consultation

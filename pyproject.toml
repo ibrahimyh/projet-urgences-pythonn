@@ -10,4 +10,4 @@ requires-python = ">=3.11"
 dependencies = ["sqlmodel==0.0.50"]
 
 [tool.setuptools]
-py-modules = ["base_donnees", "box", "consultation", "file_attente", "exemple"]
+py-modules = ["base_donnees", "box", "consultation", "consultation_enregistree", "file_attente", "exemple"]
