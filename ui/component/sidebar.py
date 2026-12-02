@@ -1,8 +1,8 @@
-
 import customtkinter as ctk
 
 
-def creer_sidebar(parent):
+def creer_sidebar(parent, actions=None):  # CHANGEMENT 1 : on reçoit les actions des boutons
+    actions = actions or {}
 
     sidebar = ctk.CTkFrame(
         parent,
@@ -42,7 +42,8 @@ def creer_sidebar(parent):
             hover_color="#1D4380",
             text_color="white",
             font=("Arial", 16, "bold"),
-            anchor="w"
+            anchor="w",
+            command=actions.get(menu)  # CHANGEMENT 2 : le bouton lance son action
         )
 
         bouton.pack(fill="x", padx=12, pady=6)
