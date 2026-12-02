@@ -3,3 +3,29 @@ COULEURS = {"P1": "red", "P2": "dark_orange", "P3": "yellow", "P4": "green"}
 
 def couleur_priorite(niveau):
     return COULEURS.get(niveau, "white")  # une priorité inconnue
+
+
+def texte_dashboard(donnees):
+    statut = donnees["par_statut"]
+    prio = donnees["par_priorite"]
+    boxes = donnees["boxes"]
+    cons = donnees["consultations"]
+    attente = donnees["attente_moyenne"]
+    if sum(statut.values()) == 0:
+        return "Aucun patient enregistré pour l'instant."
+
+    texte_attente = "aucune donnée" if attente is None else f"{attente:.0f} min"
+    return (
+        f"Patients en attente : {statut['EN_ATTENTE']}\n"
+        f"Patients en consultation : {statut['EN_CONSULTATION']}\n"
+        f"Patients terminés : {statut['TERMINE']}\n"
+        f"Priorités : P1 {prio['P1']} | P2 {prio['P2']} | P3 {prio['P3']} | P4 {prio['P4']}\n"
+        f"Boxes occupés : {boxes['occupes']}/{boxes['total']}\n"
+        f"Consultations terminées : {cons['terminees']} (en cours : {cons['en_cours']})\n"
+        f"Attente moyenne : {texte_attente}"
+    )
+COULEURS_TK = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#FBC02D", "P4": "#388E3C"}
+
+
+def couleur_tk(niveau):
+    return COULEURS_TK.get(niveau, "#9E9E9E")

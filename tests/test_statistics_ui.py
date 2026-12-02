@@ -16,7 +16,7 @@ from services.statistics import (
     count_by_status,
     refresh_dashboard,
 )
-from ui.formatting import couleur_priorite
+from ui.formatting import couleur_priorite, texte_dashboard, couleur_tk
 from ui.navigation import Navigator
 
 
@@ -172,3 +172,14 @@ def test_attente_moyenne():
     creer_consultation(session, p2, 2, datetime(2026, 12, 2, 10, 30))
 
     assert average_wait_time(session) == 20.0
+
+
+def test_texte_dashboard_base_vide():
+    session = creer_session()
+    donnees = refresh_dashboard(session)
+    assert texte_dashboard(donnees) == "Aucun patient enregistré pour l'instant."
+    
+
+def test_couleur_tk():
+    assert couleur_tk("P1") == "#D32F2F"
+    assert couleur_tk("P9") == "#9E9E9E"
