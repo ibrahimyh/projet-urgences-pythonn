@@ -1,6 +1,6 @@
 from sqlmodel import Session, SQLModel, create_engine
 
-from models.box import Box
+from box import Box
 from models.evaluation import Evaluation
 from models.Passage import Passage
 from models.patient import Patient
@@ -12,9 +12,9 @@ SQLModel.metadata.create_all(engine)
 with Session(engine) as session:
     for numero, niveau in enumerate(["P1", "P2", "P3", "P4"], start=1):
         session.add(Priorite(id_priorite=numero, niveau=niveau))
-    session.add(Box(libre=False))
-    session.add(Box(libre=True))
-    session.add(Box(libre=True))
+    Box(numero=1, libre=False)
+    Box(numero=2, libre=True)
+    Box(numero=3, libre=True)
     session.commit()
 
     donnees = [

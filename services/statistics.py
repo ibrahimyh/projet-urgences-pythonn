@@ -1,9 +1,11 @@
+from datetime import datetime
 from sqlmodel import func, select
 
-from models.box import Box
+from box import Box
 from models.evaluation import Evaluation
 from models.Passage import STATUTS, Passage
 from models.priorite import Priorite
+from consultation_enregistree import ConsultationEnregistree
 
 NIVEAUX = ("P1", "P2", "P3", "P4")
 
@@ -46,4 +48,44 @@ def refresh_dashboard(session):
         "par_statut": count_by_status(session),
         "par_priorite": count_by_priority(session),
         "boxes": box_occupancy(session),
+        "consultations": consultations_summary(session),
+        "attente_moyenne": average_wait_time(session),  
     }
+
+def consultations_summary(session):
+    terminees = session.exec(
+        select(func.count())
+        .select_from(ConsultationEnregistree)
+        .where(ConsultationEnregistree.heure_fin.is_not(None))
+    ).one()
+    en_cours = session.exec(
+        select(func.count())
+        .select_from(ConsultationEnregistree)
+        .where(
+            ConsultationEnregistree.heure_debut.is_not(None),
+            ConsultationEnregistree.heure_fin.is_(None),
+        )
+    ).one()
+    return {"terminees": terminees, "en_cours": en_cours}
+
+def average_wait_time(session):
+    requete = (
+        select(
+            Passage.date_arrivee,
+            Passage.heure_arrivee,
+            ConsultationEnregistree.heure_debut,
+        )
+        .select_from(Passage)
+        .join(
+            ConsultationEnregistree,
+            ConsultationEnregistree.id_passage == Passage.id_passage,
+        )
+        .where(ConsultationEnregistree.heure_debut.is_not(None))
+    )
+    attentes = []
+    for jour, heure, debut in session.exec(requete).all():
+        arrivee = datetime.combine(jour, heure)
+        minutes = (debut - arrivee).total_seconds() / 60
+        if minutes >= 0:
+            attentes.append(minutes)
+    return sum(attentes) / len(attentes) if attentes else None
