@@ -1,5 +1,7 @@
 import json
 from models.questionnaire import Question
+from repositories.reponse import ReponseDB
+from repositories.triage_repo import enregistrer_evaluation
 
 
 SEUIL_ARRET = 15 
@@ -72,3 +74,24 @@ def evaluer(questions,reponses):
     return evaluation
         
 
+def passer_evaluation(id_passage, questions, reponses):
+    """reponses = {id_question: choix}. Calcule le score, puis enregistre dans la base."""
+    resultat = evaluer(questions, reponses)       # {"score": ..., "priorite": "P2"}
+
+    objets = []
+    total = 0
+    for q in questions:
+        choix = reponses.get(q.id_question)
+        if choix is None or str(choix).strip() == "":
+            continue
+        points = q.point_pour(choix)
+        objets.append(ReponseDB(id_evaluation=0, id_question=q.id_question,
+                                libelle_reponse=choix, points=points))
+        total += points
+        if total >= SEUIL_ARRET:      # même arrêt que dans le calcul du score
+            break
+
+    id_evaluation = enregistrer_evaluation(
+        id_passage, resultat["score"], resultat["priorite"], objets
+    )
+    return {**resultat, "id_evaluation": id_evaluation}
