@@ -76,11 +76,11 @@ def test_passer_evaluation_p2_toutes_les_questions():
 
 
 # ---------------------------------------------------------------
-# 3. Historique d'un patient (dépend du code du Membre 1)
+# 3. Historique d'un patient 
 # ---------------------------------------------------------------
 def test_lire_historique_patient():
     with Session(engine) as session:
-        # À ADAPTER : remplis les champs de la classe Patient (voir models/patient.py)
+        
         patient = Patient(
             nom="TestHistorique",
             prenom="Alice",
@@ -107,7 +107,7 @@ def test_lire_historique_patient():
 
 
 # ---------------------------------------------------------------
-# Lancement : python -m Tests.test_triage_repo
+
 # ---------------------------------------------------------------
 if __name__ == "__main__":
     tests = [f for nom, f in list(globals().items()) if nom.startswith("test_")]
