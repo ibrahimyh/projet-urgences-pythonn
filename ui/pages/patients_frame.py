@@ -6,8 +6,13 @@ import customtkinter as ctk
 from sqlmodel import Session, select
 
 from database.database import engine
+from models.Passage import Passage
 from models.patient import Patient
 from ui.pages.ajouter_patient_frame import afficher_formulaire_ajout
+from ui.pages.passage_frame import (
+    afficher_formulaire_passage,
+    afficher_historique_passages,
+)
 
 
 def afficher_page_patients(parent):
@@ -162,6 +167,35 @@ def afficher_page_patients(parent):
         )
         carte.pack(fill="x", padx=30, pady=10)
         carte.grid_columnconfigure(0, weight=1)
+        ##############################
+        onglets = ctk.CTkTabview(
+        page,
+        anchor="w",
+        fg_color="#F1F4F9",
+        corner_radius=12,
+            segmented_button_fg_color="#E3E9F2",         # fond de la barre
+            segmented_button_selected_color="#09245B",   # onglet actif
+            segmented_button_selected_hover_color="#06417C",
+            segmented_button_unselected_color="#E3E9F2",
+            segmented_button_unselected_hover_color="#D2DCEA",
+            text_color="#0D0C0C81"
+    )
+
+        onglets.pack(fill="both", expand=True, padx=30, pady=15)
+        onglets._segmented_button.configure(
+            height=42,
+            font=("Arial", 14, "bold")
+        )
+
+       
+        onglets.add("Passages")
+        onglets.add("Évaluations")
+
+        
+        page_passages = onglets.tab("Passages")
+        #page_evaluations = onglets.tab("Évaluations")#pour ajouter l'historiaue de l'evaluation apres
+        afficher_historique_passages(page_passages, id_patient)
+        
 
         # Nom et numéro
         ctk.CTkLabel(
@@ -179,17 +213,42 @@ def afficher_page_patients(parent):
         ).grid(row=1, column=0, sticky="w", padx=30)
 
         # Bouton Modifier 
+               
+        actions_patient = tk.Frame(carte, bg="white")
+        actions_patient.grid(
+            row=0, column=1, rowspan=2,
+            sticky="ne", padx=30, pady=25
+        )
+
+        # Bouton Modifier
         ctk.CTkButton(
-            carte,
+            actions_patient,
             text="Modifier",
-            width=120,
+            width=130,
             height=42,
             corner_radius=10,
             fg_color="#29ABE2",
             hover_color="#1E96C8",
             font=("Arial", 13, "bold"),
             command=lambda: modifier_patient(id_patient)
-        ).grid(row=0, column=1, rowspan=2, sticky="ne", padx=30, pady=25)
+        ).pack(pady=(0, 10))
+
+        # Bouton Ajouter un passage
+        ctk.CTkButton(
+            actions_patient,
+            text="+ Ajouter un passage",
+            width=180,
+            height=42,
+            corner_radius=10,
+            fg_color="#09245B",
+            hover_color="#06417C",
+            font=("Arial", 13, "bold"),
+            command=lambda: afficher_formulaire_passage(
+                parent,
+                id_patient,
+                lambda: consulter_patient(id_patient)
+            )
+        ).pack()
 
         # Informations
         details = tk.Frame(carte, bg="white")
@@ -208,20 +267,11 @@ def afficher_page_patients(parent):
                 details, text=valeur, bg="white", fg="#26364A",
                 font=("Arial", 12)
             ).grid(row=i, column=1, sticky="w", padx=(10, 0), pady=6)
+            def charger_passages():
+             with Session(engine) as session:
+                passages = Passage.historique_patient(session, id_patient)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+                return passages
 
     # Fonction pour actualiser le tableau
     def afficher_patients():
