@@ -7,7 +7,7 @@ name = "gestion-urgences"
 version = "0.1.0"
 description = "Simulation pédagogique de la gestion des urgences"
 requires-python = ">=3.11"
-dependencies = ["sqlmodel==0.0.50"]
+dependencies = ["sqlmodel==0.0.50", "customtkinter==6.0.0"]
 
 [tool.setuptools]
 py-modules = ["base_donnees", "box", "consultation", "consultation_enregistree", "file_attente", "exemple"]

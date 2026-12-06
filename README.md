@@ -17,11 +17,9 @@ Toutes les données utilisées sont fictives. C'est un projet de cours, pas un l
 | Ibrahim | File d'attente, boxes et consultations |
 | Nassim | Tableau de bord, recherches, statistiques et export CSV |
 
-Cette répartition nous permet de développer chacun une partie. On doit aussi comprendre le fonctionnement des autres modules pour pouvoir les assembler et présenter le projet ensemble.
+## Avancement au 3 décembre 2026
 
-## Avancement au 26 novembre 2026
-
-Les différentes parties avancent sur nos branches personnelles. Les premiers fichiers de chaque module sont partagés, mais il reste à les réunir et à vérifier le parcours complet. Les derniers ajouts sur la sauvegarde et la reprise des consultations sont encore dans la version locale de travail d'Ibrahim.
+Les quatre parties ont avancé. On a commencé à reprendre les mêmes fichiers et la même interface, mais le parcours complet reste à assembler et à vérifier. L'archive garde un dossier par partie pour pouvoir retrouver le travail de chacun.
 
 ### Patients, passages et symptômes
 
@@ -35,52 +33,69 @@ Les passages disposent également de statuts permettant de suivre leur évolutio
 
 L'association entre les passages et les symptômes reste à finaliser, ainsi que certains tests complémentaires.
 
+Une interface avec Tkinter et CustomTkinter a été ajoutée pour les patients. Elle comprend la liste, la recherche, l'ajout, la consultation d'une fiche, la modification et la suppression. Les autres pages reprennent son menu latéral, ses couleurs et ses boutons.
+
 ### Questionnaire et priorités
 
-Le questionnaire utilise maintenant un fichier `data/questions.json` qui contient 13 questions et les points associés aux réponses. Le fichier `services/triage.py` permet de charger les questions, de vérifier les réponses et de calculer le score.
+Le questionnaire charge 13 questions depuis `data/questions.json`. Les réponses donnent un score qui permet d'attribuer une priorité fictive P1, P2, P3 ou P4. Le calcul s'arrête dès que le seuil de P1 est atteint.
 
-Le score permet d'attribuer une priorité fictive P1, P2, P3 ou P4. Le calcul s'arrête si le seuil de P1 est atteint. Un script `Tests/test_triage.py` permet d'essayer le chargement, le score et l'attribution de la priorité.
+La sauvegarde a été ajoutée avec des modèles SQLModel pour les priorités, les évaluations et les réponses. La fonction `passer_evaluation` calcule le résultat et enregistre les réponses retenues. On peut ensuite retrouver les évaluations d'un passage, leurs réponses et l'historique des évaluations d'un patient. Plusieurs évaluations peuvent être conservées pour un même passage.
 
-Les classes du questionnaire et des réponses sont présentes. Leur enregistrement dans la base reste à compléter. Le service renvoie la priorité sous forme de texte, comme `"P1"`, alors que la file d'attente utilise pour l'instant un entier de 1 à 4. Ce point reste à raccorder.
+Un script initialise les quatre priorités dans la base. Des tests ont aussi été ajoutés pour la sauvegarde, les historiques et le calcul avec arrêt anticipé.
+
+Il reste à faire l'écran du questionnaire et à relier cette partie à la file d'attente dans l'application commune.
 
 ### File d'attente, boxes et consultations
 
-La file permet d'ajouter et de retirer des passages, d'afficher leur ordre et de récupérer le prochain. Le classement se fait par priorité, puis par date et heure d'arrivée. En cas d'égalité complète, on conserve l'ordre d'ajout.
+La file classe les passages par priorité, puis par date et heure d'arrivée. Si tout est égal, elle conserve l'ordre d'ajout. Elle accepte les priorités sous forme de nombres de 1 à 4 ou de textes comme `P2`. On peut obtenir la liste classée, consulter le prochain passage et retirer un passage. Les doublons et les passages dont le statut n'est pas `EN_ATTENTE` sont refusés à l'ajout.
 
-Un box possède un numéro et une disponibilité, représentée par `libre`. On peut l'occuper, le libérer et chercher un box disponible. Les boxes peuvent aussi être enregistrés, retrouvés par numéro et listés depuis la base avec SQLModel.
+Un box possède un numéro, une disponibilité, une salle et un bâtiment. On peut l'occuper, le libérer, l'enregistrer, le retrouver par numéro et lister les boxes sauvegardés.
 
-Une consultation associe un passage à un box. Elle démarre si le box est libre, puis peut se terminer et le libérer. Les heures de début et de fin permettent de calculer sa durée. Le passage sort de la file seulement après un démarrage réussi.
+Une consultation associe un passage à un box. Elle garde les heures de début et de fin, permet de calculer sa durée et met à jour le statut du passage. La consultation, le passage et le box sont sauvegardés ensemble. On peut aussi retrouver une consultation et la reprendre après avoir relancé le programme.
 
-Le modèle de sauvegarde des consultations prévoit une seule consultation par passage, comme dans l'UML initial. Les dernières fonctions locales permettent de sauvegarder la consultation avec l'état du box et le statut du passage, puis de reprendre une consultation enregistrée après avoir relancé le programme. Le raccordement a été essayé sur une base temporaire avec les modèles Patient et Passage. Il reste à réunir les fichiers et à utiliser ce parcours dans l'application commune.
+Des corrections ont été faites sur la prise en charge : le passage enregistré quitte la file après une sauvegarde réussie, et un échec annule les écritures non validées. Une règle dans SQLite empêche d'enregistrer deux consultations en cours sur le même box. Une seule consultation est prévue par passage.
 
-### Statistiques
+Pour un passage enregistré, l'appel est `attente.prendre_en_charge(box, session)`, avec le passage et le box chargés dans cette session. Le début est alors déjà sauvegardé. Pour enregistrer la fin, on appelle `terminer()`, puis `enregistrer(session)`.
 
-Il contient les compteurs de passages par statut, la répartition des évaluations par priorité et le suivi des boxes libres ou occupés, avec un taux d'occupation.
+La première page Tkinter de la file d'attente a été créée dans `ui/pages/file_attente_frame.py`. Pour l'instant, elle contient le fond et le titre. L'affichage des passages, les boutons et l'écran des boxes restent à faire et à brancher dans la fenêtre commune.
 
-Un tableau de bord et un écran de statistiques sont préparés avec Textual dans le terminal. Les écrans prévoient une actualisation régulière des données. Des tests sont présents pour les compteurs, la navigation et les couleurs des priorités.
+### Tableau de bord et statistiques
 
-Cette partie utilise encore des modèles provisoires pour Box, Evaluation et Priorite. Il faut les remplacer par les modèles communs au moment de l'intégration. Les recherches avancées, l'export CSV et le suivi détaillé des consultations restent à compléter.
+Les compteurs donnent les passages par statut, les évaluations par priorité et les boxes libres ou occupés. Ils donnent aussi les consultations en cours ou terminées et le temps d'attente moyen avant le début d'une consultation.
 
-## Technologies
+L'accueil et les statistiques ont maintenant leurs pages Tkinter et CustomTkinter. Le tableau de bord affiche les compteurs ; la page des statistiques affiche la répartition des évaluations par priorité avec des barres et des couleurs. Les données sont relues toutes les deux secondes.
 
-On utilise Python, SQLite et SQLModel pour la logique et l'enregistrement des données. La file prioritaire utilise `heapq`, les dates sont gérées avec `datetime` et les questions sont chargées depuis un fichier JSON.
+La navigation relie l'accueil, les patients et les statistiques. Les entrées « File d'attente » et « Boxes » ouvrent encore des pages provisoires. Les anciens écrans Textual sont également conservés dans les fichiers.
 
-La partie statistiques comporte un premier affichage avec Textual. Tkinter et ttk avaient été envisagés pour l'interface graphique. Il faut encore se mettre d'accord sur une interface commune et sur la navigation entre les modules.
+Cette partie reprend déjà les classes de consultation et de box, mais certaines copies diffèrent encore des versions les plus récentes. Ses modèles d'évaluation et de priorité sont provisoires. Il faut les remplacer par les modèles communs. Les recherches avancées et l'export CSV restent à compléter.
 
-## ## Ce qu'il reste à faire
+## Contenu de l'archive
 
-- Réunir les modèles et les fichiers dans une organisation commune.
-- Harmoniser les identifiants, les statuts et la configuration de la base.
-- Relier les priorités `P1` à `P4` du questionnaire au classement de la file.
-- Compléter la sauvegarde du questionnaire, des réponses et des évaluations.
-- Intégrer les dernières fonctions de sauvegarde et de reprise des consultations.
-- Brancher les statistiques sur les modèles communs.
-- Compléter les recherches et l'export CSV.
-- Choisir et construire l'interface commune.
-- Vérifier le parcours complet et compléter les instructions d'utilisation.
+| Dossier | Contenu |
+| --- | --- |
+| `membre_1_patients` | Patients, passages, symptômes et interface des patients |
+| `membre_2_questionnaire` | Questionnaire JSON, calcul, sauvegarde et historiques |
+| `membre_3_consultations` | File, boxes, consultations et début de la page d'attente |
+| `membre_4_statistiques` | Tableau de bord, statistiques et navigation Tkinter |
+
+Les modèles `Patient` et `Passage` de Dihia sont aussi copiés dans le dossier du questionnaire pour pouvoir l'essayer séparément. Ces deux fichiers sont repris sans modification.
+
+Cette archive présente notre avancement. Les dossiers ont encore des configurations et des modèles à réunir. Les fichiers de base de données générés, les environnements virtuels et les fichiers Git ne sont pas inclus.
+
+## Ce qu'il reste à faire
+
+- Réunir les modèles et utiliser une seule configuration de base de données.
+- Harmoniser les noms, les dates et les règles entre les modules.
+- Charger automatiquement les passages en attente et leur priorité pour remplir la file.
+- Décider quelle évaluation fournit la priorité lorsqu'un passage en possède plusieurs.
+- Terminer l'interface du questionnaire, de la file d'attente et des boxes.
+- Brancher le démarrage et la fin des consultations sur les boutons.
+- Remplacer les modèles provisoires utilisés par les statistiques.
+- Compléter les recherches avancées et l'export CSV.
+- Vérifier le parcours complet, la fermeture et la reprise du programme sur la base commune.
 
 ## Organisation du travail
 
-Chacun développe sa partie sur sa branche personnelle. On prévoit de regrouper les modules dans `develop` pour faire les essais ensemble, puis d'intégrer une version stable dans `main`.
+Chacun travaille sur sa branche personnelle. On prévoit de réunir les modules dans `develop` pour les essayer ensemble, puis de garder une version stable dans `main`.
 
-Le README et la répartition des contributions seront mis à jour au fur et à mesure de l'avancement.
+Le README et la répartition des contributions seront mis à jour avec la suite du projet.

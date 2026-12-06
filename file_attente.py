@@ -1,5 +1,6 @@
 import heapq
 from datetime import datetime
+from sqlmodel import select
 
 from consultation import Consultation
 
@@ -8,6 +9,26 @@ class FileAttente:
     def __init__(self):
         self.passage = []
         self.ordre = 0
+
+    @classmethod
+    def charger(cls, session, classe_passage, classe_evaluation, classe_priorite):
+        attente = cls()
+        requete = select(classe_passage).where(classe_passage.statut == "EN_ATTENTE")
+        requete = requete.order_by(
+            classe_passage.date_arrivee, classe_passage.heure_arrivee, classe_passage.id_passage
+        )
+        for passage in session.exec(requete).all():
+            requete_evaluation = select(classe_evaluation).where(classe_evaluation.id_passage == passage.id_passage)
+            requete_evaluation = requete_evaluation.order_by(
+                classe_evaluation.date_evaluation.desc(), classe_evaluation.id_evaluation.desc()
+            )
+            evaluation = session.exec(requete_evaluation).first()
+            if evaluation is not None:
+                priorite = session.get(classe_priorite, evaluation.id_priorite)
+                if priorite is None:
+                    raise ValueError("La priorité du passage " + str(passage.id_passage) + " est introuvable.")
+                attente.ajouter_passage(passage, priorite.niveau)
+        return attente
 
     def ajouter_passage(self, passage, priorite=4, arrivee=None):
         if getattr(passage, "statut", "EN_ATTENTE") != "EN_ATTENTE":
@@ -33,9 +54,12 @@ class FileAttente:
         heapq.heappush(self.passage, element)
         self.ordre += 1
 
+    def lister_elements(self):
+        return sorted(self.passage)
+
     def lister_passages(self):
         passages = []
-        for element in sorted(self.passage):
+        for element in self.lister_elements():
             passages.append(element[3])
         return passages
 
