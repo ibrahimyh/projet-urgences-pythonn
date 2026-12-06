@@ -2,7 +2,7 @@ from sqlmodel import SQLModel, create_engine
 
 from models.Passage import Passage  # noqa: F401
 from models.patient import Patient  #    # noqa: F401
-from models.symptomes import Symptome  # noqa: F401
+from models.utilisateur import Utilisateur  # noqa: F401
 
 DATABASE_URL = "sqlite:///urgences.db"
 
