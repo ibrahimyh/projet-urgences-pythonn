@@ -4,6 +4,9 @@ from sqlmodel import Field, SQLModel, select
 class Box(SQLModel, table=True):
     numero: int = Field(primary_key=True)
     libre: bool = True
+
+    def __init__(self, numero, libre=True):
+        super().__init__(numero=numero, libre=libre)
     salle: str = ""
     batiment: str = ""
 

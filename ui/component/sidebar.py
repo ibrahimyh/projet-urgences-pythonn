@@ -1,7 +1,7 @@
-
 import customtkinter as ctk
 
 
+def creer_sidebar(parent, actions=None):  # CHANGEMENT 1 : on reçoit les actions des boutons
 def creer_sidebar(parent, actions=None, utilisateur=None):
     actions = actions or {}
 
@@ -49,11 +49,13 @@ def creer_sidebar(parent, actions=None, utilisateur=None):
             text_color="white",
             font=("Arial", 16, "bold"),
             anchor="w",
+            command=actions.get(menu)  # CHANGEMENT 2 : le bouton lance son action
             command=actions.get(menu)
         )
 
         bouton.pack(fill="x", padx=12, pady=6)
 
+    return sidebar
     # Déconnexion
     bouton_deconnexion = ctk.CTkButton(
         sidebar,
