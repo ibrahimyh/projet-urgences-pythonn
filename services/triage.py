@@ -76,9 +76,10 @@ def evaluer(questions,reponses):
 
 def passer_evaluation(id_passage, questions, reponses):
     """reponses = {id_question: choix}. Calcule le score, puis enregistre dans la base."""
+    # resultat renvoi le score et la priorité
     resultat = evaluer(questions, reponses)       # {"score": ..., "priorite": "P2"}
 
-    objets = []
+    objets = [] # il va contenir les réponses sous forme d'objets ReponseDB
     total = 0
     for q in questions:
         choix = reponses.get(q.id_question)

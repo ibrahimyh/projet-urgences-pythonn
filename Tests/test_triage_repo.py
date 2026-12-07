@@ -3,7 +3,7 @@ from sqlmodel import Session
 
 from models.patient import Patient
 from models.Passage import Passage
-from repositories.database import engine
+from database.database import engine
 from repositories.reponse import ReponseDB
 from repositories.triage_repo import (
     enregistrer_evaluation,

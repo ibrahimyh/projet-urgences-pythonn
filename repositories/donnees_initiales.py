@@ -1,5 +1,5 @@
 from sqlmodel import Session, select
-from repositories.database import engine
+from database.database import engine
 from repositories.priorite import PrioriteDB
 
 
@@ -18,10 +18,4 @@ def initialiser_priorites():
         session.commit()
 
 
-
-if __name__ == "__main__":
-    initialiser_priorites()
-    with Session (engine) as session:
-        for p in session.exec(select(PrioriteDB)).all():
-            print(p.id_priorite, p.niveau, p.couleur)
 

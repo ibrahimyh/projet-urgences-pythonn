@@ -1,7 +1,7 @@
 from sqlmodel import Session,select
 from datetime import datetime, timezone
 from repositories.evaluation import Evaluation
-from repositories.database import engine
+from database.database import engine
 from repositories.reponse import ReponseDB
 from models.patient import Patient
 from models.Passage import Passage
@@ -132,3 +132,21 @@ def reponses_evaluation(id_evaluation):
                    .where(ReponseDB.id_evaluation == id_evaluation)
                    .order_by(ReponseDB.id_question))
         return session.exec(requete).all()
+
+
+# une fonction qui supprime evaluation
+def supprimer_evaluation(id_evaluation):
+    with Session(engine) as session:
+        evaluation = session.get(Evaluation, id_evaluation)
+        if evaluation is None:
+            return False
+
+        reponses = session.exec(
+            select(ReponseDB).where(ReponseDB.id_evaluation == id_evaluation)
+        ).all()
+        for reponse in reponses:
+            session.delete(reponse)
+
+        session.delete(evaluation)
+        session.commit()
+        return True
