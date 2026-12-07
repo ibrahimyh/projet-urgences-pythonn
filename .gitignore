@@ -1,6 +1,7 @@
-# Fichiers Python compilés
 __pycache__/
-*.py[cod]
-
-# Environnement virtuel
+*.pyc
 .venv/
+*.egg-info/
+build/
+dist/
+.DS_Store
