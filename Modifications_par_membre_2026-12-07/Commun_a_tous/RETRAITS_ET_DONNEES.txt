@@ -1,0 +1,15 @@
+ÉLÉMENTS ABSENTS DE LA LIVRAISON SIMPLIFIÉE ET DONNÉES
+
+La livraison projet final a un seul main.py complet à la racine. Le ui/main.py d’origine n’est pas ajouté comme second lancement ; ses adaptations sont comparées au main de Dihia.
+Les scripts exemple.py, creer_base.py, demo_*.py et les tests n’ont pas été inclus dans cette livraison simplifiée. Ils restent dans leurs sources et leurs branches.
+Les écrans Textual de Nassim ne sont pas dans l’application CustomTkinter. Ses pages dashboard_frame et statistiques_frame et ses services sont repris. Son navigation.py est maintenant restauré sans modification et utilisé dans le main.
+Ses modèles Evaluation et Priorite provisoires sont remplacés dans les imports des statistiques par les vrais modèles d’Imene. Ils ne sont pas copiés en double dans SQLModel.
+Le fichier repositories/database.py initial d’Imene a été restauré, puis déplacé dans imene/repositories/database.py, pour conserver son organisation malgré son absence dans sa dernière branche.
+L’écran questionnaire_frame.py et le formulaire de premier compte ajoutés lors d’un premier essai ont été abandonnés. La version commune utilise le vrai triage_page.py d’Imene et la connexion de Dihia avec les comptes existants.
+Les fichiers .git, .venv, caches, build et egg-info ne sont pas inclus dans le projet exporté.
+
+.gitignore : absent de la livraison d’application. Dans le dossier dev, le raccordement avait ajouté les règles *.db, *.db-journal, *.db-wal et *.db-shm afin d’éviter leur ajout accidentel à Git. Cette configuration de dépôt ne fait pas fonctionner une page.
+
+La base du groupe a été reprise pour conserver les comptes existants. À la demande d’Ibrahim, un nettoyage antérieur a supprimé 5 patients, 5 passages, 1 évaluation et 3 réponses, avec sauvegarde préalable. Les comptes ont été conservés. Depuis, des données ont été ajoutées lors de l’utilisation de l’application : ce document ne propose pas de rejouer ce nettoyage.
+Le rangement par membre et l’intégration de Navigator n’ont pas modifié les données. Ce dossier d’explications ne contient ni base SQLite ni environnement virtuel ni notes privées.
+Les imports moteur partagés ne regroupent pas tous les fichiers de connexion en un seul fichier : chaque partie conserve son fichier et utilise le même objet engine.

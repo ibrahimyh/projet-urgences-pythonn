@@ -1,0 +1,42 @@
+INVENTAIRE DE LA BRANCHE DE IBRAHIM
+Branche : feature/ibrahimyh
+Commit de référence : bda91acb2bd295db03c48a9fb23d5c878bca6564
+
+Une branche contient aussi des copies des fichiers des autres membres. Leur présence ne signifie pas que son propriétaire a écrit chaque fichier.
+Les sources choisies pour le projet commun et leurs commits sont précisés dans les explications.
+
+.gitignore
+    Règles du dépôt non incluses dans le dossier d’application exporté. Les quatre règles SQLite ajoutées lors du raccordement sont détaillées dans Commun_a_tous/RETRAITS_ET_DONNEES.txt.
+
+README.md
+    Rangé dans projet final/README.md. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Commun_a_tous.
+
+base_donnees.py
+    Rangé dans projet final/ibrahim/base_donnees.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.
+
+box.py
+    Rangé dans projet final/ibrahim/box.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.
+
+consultation.py
+    Rangé dans projet final/ibrahim/consultation.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.
+
+consultation_enregistree.py
+    Rangé dans projet final/ibrahim/consultation_enregistree.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.
+
+exemple.py
+    Exemples non inclus dans la livraison simplifiée ; les fonctions utilisées sont dans les fichiers de l’application.
+
+file_attente.py
+    Rangé dans projet final/ibrahim/file_attente.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.
+
+pyproject.toml
+    Rangé dans projet final/pyproject.toml. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Commun_a_tous.
+
+tests/test_box.py
+    Fichier de test non inclus dans la livraison simplifiée. Il reste sur la branche ; il n’a pas été effacé sur GitHub.
+
+ui/pages/boxes_frame.py
+    Rangé dans projet final/ibrahim/ui/pages/boxes_frame.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.
+
+ui/pages/file_attente_frame.py
+    Rangé dans projet final/ibrahim/ui/pages/file_attente_frame.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.

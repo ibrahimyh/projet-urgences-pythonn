@@ -1,0 +1,58 @@
+EXPLICATIONS — imene/repositories/donnees_initiales.py
+==============================================================================
+
+AVANT : Branche feature/questionnaire-evaluation, commit 01f8bd20d773fc895b63fb83af49d15bd3415c28, fichier repositories/donnees_initiales.py.
+APRES : copie exacte de projet final/imene/repositories/donnees_initiales.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Imene. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver ce fichier dans le dossier du membre et adapter ses imports si nécessaire. Le code métier reste celui de la version de référence.
+
+CHEMIN
+repositories/donnees_initiales.py → imene/repositories/donnees_initiales.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Les lignes de code changées sont des imports. Les fonctions qui suivent gardent leurs calculs et leur comportement.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    1 | from sqlmodel import Session, select
+-   2 | from database.database import engine
+-   3 | from repositories.priorite import PrioriteDB
+    4 | 
+    5 | 
+    6 | def initialiser_priorites():
+APRES :
+    1 | from sqlmodel import Session, select
++   2 | from dihia.database.database import engine
++   3 | from imene.repositories.priorite import PrioriteDB
+    4 | 
+    5 | 
+    6 | def initialiser_priorites():
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 2 — ajoutée/modifiée
+    from dihia.database.database import engine
+    Importe le moteur de base de données partagé : les requêtes des différentes parties visent ainsi la même base. Le chemin dihia/database/database.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 3 — ajoutée/modifiée
+    from imene.repositories.priorite import PrioriteDB
+    Importe le modèle PrioriteDB d'Imene, qui contient notamment le niveau P1, P2, P3 ou P4. Le chemin imene/repositories/priorite.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 2
+    from database.database import engine
+    Importait engine depuis database/database.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 3
+    from repositories.priorite import PrioriteDB
+    Importait PrioriteDB depuis repositories/priorite.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.

@@ -1,0 +1,150 @@
+EXPLICATIONS — imene/repositories/triage_repo.py
+==============================================================================
+
+AVANT : Branche feature/questionnaire-evaluation, commit 01f8bd20d773fc895b63fb83af49d15bd3415c28, fichier repositories/triage_repo.py.
+APRES : copie exacte de projet final/imene/repositories/triage_repo.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Imene. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Vérifier que le passage existe et attend encore avant de sauvegarder son évaluation ; supprimer les réponses avant leur évaluation.
+
+CHEMIN
+repositories/triage_repo.py → imene/repositories/triage_repo.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    1 | from sqlmodel import Session,select
+    2 | from datetime import datetime, timezone
+-   3 | from repositories.evaluation import Evaluation
+-   4 | from database.database import engine
+-   5 | from repositories.reponse import ReponseDB
+-   6 | from models.patient import Patient
+-   7 | from models.Passage import Passage
+    8 | 
+    9 | NUMERO = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
+   10 | 
+APRES :
+    1 | from sqlmodel import Session,select
+    2 | from datetime import datetime, timezone
++   3 | from imene.repositories.evaluation import Evaluation
++   4 | from dihia.database.database import engine
++   5 | from imene.repositories.reponse import ReponseDB
++   6 | from dihia.models.patient import Patient
++   7 | from dihia.models.Passage import Passage
+    8 | 
+    9 | NUMERO = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
+   10 | 
+
+Bloc 2
+AVANT :
+   12 | def enregistrer_evaluation(id_passage, score, niveau, reponses): #c les donnee que l'utilisateur insére
+   13 |     """ reponses = liste d'objets ReponseDB """
+   14 |     with Session(engine) as session:
+   15 |         evaluation = Evaluation(
+   16 |             id_passage=id_passage,
+   17 |             id_priorite=NUMERO[niveau],
+APRES :
+   12 | def enregistrer_evaluation(id_passage, score, niveau, reponses): #c les donnee que l'utilisateur insére
+   13 |     """ reponses = liste d'objets ReponseDB """
+   14 |     with Session(engine) as session:
++  15 |         passage = session.get(Passage, id_passage)
++  16 |         if passage is None:
++  17 |             raise ValueError("Ce passage n'existe pas.")
++  18 |         if passage.statut != "EN_ATTENTE":
++  19 |             raise ValueError("Ce passage n'est plus en attente.")
+   20 |         evaluation = Evaluation(
+   21 |             id_passage=id_passage,
+   22 |             id_priorite=NUMERO[niveau],
+
+Bloc 3
+AVANT :
+  147 |         for reponse in reponses:
+  148 |             session.delete(reponse)
+  149 | 
+  150 |         session.delete(evaluation)
+  151 |         session.commit()
+  152 |         return True
+APRES :
+  152 |         for reponse in reponses:
+  153 |             session.delete(reponse)
+  154 | 
++ 155 |         session.flush()
+  156 |         session.delete(evaluation)
+  157 |         session.commit()
+  158 |         return True
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 3 — ajoutée/modifiée
+    from imene.repositories.evaluation import Evaluation
+    Importe le modèle Evaluation d'Imene, qui relie un passage à son score et sa priorité. Le chemin imene/repositories/evaluation.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 4 — ajoutée/modifiée
+    from dihia.database.database import engine
+    Importe le moteur de base de données partagé : les requêtes des différentes parties visent ainsi la même base. Le chemin dihia/database/database.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 5 — ajoutée/modifiée
+    from imene.repositories.reponse import ReponseDB
+    Importe le modèle ReponseDB d'Imene, qui enregistre les réponses d'une évaluation. Le chemin imene/repositories/reponse.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 6 — ajoutée/modifiée
+    from dihia.models.patient import Patient
+    Importe le modèle Patient de Dihia. Le chemin dihia/models/patient.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 7 — ajoutée/modifiée
+    from dihia.models.Passage import Passage
+    Importe le modèle Passage de Dihia, qui représente une visite d'un patient. Le chemin dihia/models/Passage.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 15 — ajoutée/modifiée
+            passage = session.get(Passage, id_passage)
+    Avec la session déjà ouverte, cherche le Passage dont la clé primaire vaut id_passage. La variable passage reçoit l’objet trouvé ou None.
+
+Ligne APRES 16 — ajoutée/modifiée
+            if passage is None:
+    Vérifie si le passage n’a pas été trouvé.
+
+Ligne APRES 17 — ajoutée/modifiée
+                raise ValueError("Ce passage n'existe pas.")
+    Déclenche une ValueError avec ce message si l’identifiant est introuvable. L’enregistrement de l’évaluation n’est alors pas exécuté.
+
+Ligne APRES 18 — ajoutée/modifiée
+            if passage.statut != "EN_ATTENTE":
+    Vérifie que le passage est toujours en attente au moment de la sauvegarde. Il peut avoir changé depuis l’ouverture de la page.
+
+Ligne APRES 19 — ajoutée/modifiée
+                raise ValueError("Ce passage n'est plus en attente.")
+    Déclenche une erreur si le passage est déjà en consultation ou terminé.
+
+Ligne APRES 155 — ajoutée/modifiée
+            session.flush()
+    Envoie à SQLite les suppressions des réponses marquées juste au-dessus, avant de demander la suppression de leur évaluation. Ce flush ne valide pas la transaction : le commit final valide les deux suppressions ensemble. Sans cette ligne, la suppression échouait avec les clés étrangères activées.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 3
+    from repositories.evaluation import Evaluation
+    Importait Evaluation depuis repositories/evaluation.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 4
+    from database.database import engine
+    Importait engine depuis database/database.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 5
+    from repositories.reponse import ReponseDB
+    Importait ReponseDB depuis repositories/reponse.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 6
+    from models.patient import Patient
+    Importait Patient depuis models/patient.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 7
+    from models.Passage import Passage
+    Importait Passage depuis models/Passage.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.

@@ -1,0 +1,105 @@
+INVENTAIRE DE LA BRANCHE DE NASSIM
+Branche : membre4-statistiques
+Commit de référence : a47ecb422c88ae6189fb126c8e1ec78ce9988b0c
+
+Une branche contient aussi des copies des fichiers des autres membres. Leur présence ne signifie pas que son propriétaire a écrit chaque fichier.
+Les sources choisies pour le projet commun et leurs commits sont précisés dans les explications.
+
+.gitignore
+    Règles du dépôt non incluses dans le dossier d’application exporté. Les quatre règles SQLite ajoutées lors du raccordement sont détaillées dans Commun_a_tous/RETRAITS_ET_DONNEES.txt.
+
+README.md
+    Rangé dans projet final/README.md. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Commun_a_tous.
+
+app.py
+    Interface Textual dans le terminal, non incluse dans l’application CustomTkinter commune. Le fichier d’origine reste sur la branche.
+
+box.py
+    Rangé dans projet final/ibrahim/box.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.
+
+consultation.py
+    Rangé dans projet final/ibrahim/consultation.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.
+
+consultation_enregistree.py
+    Rangé dans projet final/ibrahim/consultation_enregistree.py. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Pour_Ibrahim.
+
+database/database.py
+    Rangé dans projet final/dihia/database/database.py. Source comparée : Dihia, commit dfbc376. Lire les explications dans Pour_Dihia, Pour_Nassim.
+
+demo_ajout.py
+    Script de démonstration non inclus dans le dossier simplifié. Il reste sur la branche ; il n’est pas lancé par l’application commune.
+
+demo_demarrer.py
+    Script de démonstration non inclus dans le dossier simplifié. Il reste sur la branche ; il n’est pas lancé par l’application commune.
+
+demo_donnees.py
+    Script de démonstration non inclus dans le dossier simplifié. Il reste sur la branche ; il n’est pas lancé par l’application commune.
+
+demo_terminer.py
+    Script de démonstration non inclus dans le dossier simplifié. Il reste sur la branche ; il n’est pas lancé par l’application commune.
+
+models/Passage.py
+    Rangé dans projet final/dihia/models/Passage.py. Source comparée : Dihia, commit dfbc376. Lire les explications dans Pour_Dihia.
+
+models/evaluation.py
+    Modèle provisoire de Nassim, marqué à remplacer : utilisation du modèle réel imene/repositories/evaluation.py.
+
+models/patient.py
+    Rangé dans projet final/dihia/models/patient.py. Source comparée : Dihia, commit dfbc376. Lire les explications dans Pour_Dihia.
+
+models/priorite.py
+    Modèle provisoire de Nassim, marqué à remplacer : utilisation du modèle réel imene/repositories/priorite.py, nommé Priorite localement dans ses calculs.
+
+models/symptomes.py
+    Rangé dans projet final/dihia/models/symptomes.py. Source comparée : Dihia, commit dfbc376. Lire les explications dans Pour_Dihia.
+
+patient_test.py
+    Fichier de test non inclus dans la livraison simplifiée. Il reste sur la branche ; il n’a pas été effacé sur GitHub.
+
+services/__init__.py
+    Fichier d’initialisation non repris dans cette copie ; le paquet utilise des packages namespace, vérifiés lors de la préparation de cette organisation.
+
+services/statistics.py
+    Rangé dans projet final/nassim/services/statistics.py. Source comparée : Nassim, commit a47ecb4. Lire les explications dans Pour_Nassim.
+
+tests/__init__.py
+    Fichier de test non inclus dans la livraison simplifiée. Il reste sur la branche ; il n’a pas été effacé sur GitHub.
+
+tests/test_statistics_ui.py
+    Fichier de test non inclus dans la livraison simplifiée. Il reste sur la branche ; il n’a pas été effacé sur GitHub.
+
+ui/__init__.py
+    Fichier d’initialisation non repris dans cette copie ; le paquet utilise des packages namespace, vérifiés lors de la préparation de cette organisation.
+
+ui/component/sidebar.py
+    Rangé dans projet final/dihia/ui/component/sidebar.py. Source comparée : Dihia, commit dfbc376. Lire les explications dans Pour_Dihia.
+
+ui/dashboard_screen.py
+    Écran Textual, non repris dans le lancement graphique commun ; les calculs sont utilisés par dashboard_frame.py.
+
+ui/formatting.py
+    Rangé dans projet final/nassim/ui/formatting.py. Source comparée : Nassim, commit a47ecb4. Lire les explications dans Pour_Nassim.
+
+ui/main.py
+    Remplacé dans le projet commun par main.py à la racine ; les adaptations sont expliquées dans Commun_a_tous/EXPLICATIONS/main.txt. Le main de référence vient de Dihia, avec les pages du groupe et Navigator de Nassim.
+
+ui/navigation.py
+    Rangé dans projet final/nassim/ui/navigation.py. Source comparée : Nassim, commit a47ecb4. Lire les explications dans Pour_Nassim.
+
+ui/pages/ajouter_patient_frame.py
+    Rangé dans projet final/dihia/ui/pages/ajouter_patient_frame.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Dihia.
+
+ui/pages/dashboard_frame.py
+    Rangé dans projet final/nassim/ui/pages/dashboard_frame.py. Source comparée : Nassim, commit a47ecb4. Lire les explications dans Pour_Nassim.
+
+ui/pages/patients_frame.py
+    Rangé dans projet final/dihia/ui/pages/patients_frame.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Dihia, Pour_Imene.
+
+ui/pages/provisoire_frame.py
+    Page d’attente provisoire : les vraies pages File d’attente et Boxes sont maintenant branchées dans main.py.
+
+ui/pages/statistiques_frame.py
+    Rangé dans projet final/nassim/ui/pages/statistiques_frame.py. Source comparée : Nassim, commit a47ecb4. Lire les explications dans Pour_Nassim.
+
+ui/statistics_screen.py
+    Écran Textual, non repris dans le lancement graphique commun ; la page statistiques_frame.py assure cet affichage dans CustomTkinter.

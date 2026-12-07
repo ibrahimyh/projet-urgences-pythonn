@@ -1,0 +1,52 @@
+EXPLICATIONS — ibrahim/consultation.py
+==============================================================================
+
+AVANT : Branche feature/ibrahimyh, commit bda91acb2bd295db03c48a9fb23d5c878bca6564, fichier consultation.py.
+APRES : copie exacte de projet final/ibrahim/consultation.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Ibrahim. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver ce fichier dans le dossier du membre et adapter ses imports si nécessaire. Le code métier reste celui de la version de référence.
+
+CHEMIN
+consultation.py → ibrahim/consultation.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Les lignes de code changées sont des imports. Les fonctions qui suivent gardent leurs calculs et leur comportement.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+   41 |         return self.heure_fin - self.heure_debut
+   42 | 
+   43 |     def enregistrer(self, session):
+-  44 |         from consultation_enregistree import ConsultationEnregistree
+   45 | 
+   46 |         if self.enregistrement is None:
+   47 |             self.enregistrement = ConsultationEnregistree.depuis_consultation(self)
+APRES :
+   41 |         return self.heure_fin - self.heure_debut
+   42 | 
+   43 |     def enregistrer(self, session):
++  44 |         from ibrahim.consultation_enregistree import ConsultationEnregistree
+   45 | 
+   46 |         if self.enregistrement is None:
+   47 |             self.enregistrement = ConsultationEnregistree.depuis_consultation(self)
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 44 — ajoutée/modifiée
+            from ibrahim.consultation_enregistree import ConsultationEnregistree
+    Importe le modèle SQLModel d'Ibrahim qui conserve les consultations dans la base. Le chemin ibrahim/consultation_enregistree.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 44
+            from consultation_enregistree import ConsultationEnregistree
+    Importait ConsultationEnregistree depuis consultation_enregistree.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
