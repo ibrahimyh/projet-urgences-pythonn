@@ -1,0 +1,133 @@
+EXPLICATIONS — dihia/database/database.py
+==============================================================================
+
+AVANT : Branche feature/patients_passages, commit dfbc376fac84b889ecd4d78a9165063cad60b663, fichier database/database.py.
+APRES : copie exacte de projet final/dihia/database/database.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Fichier de base au même chemin dans les branches de Dihia et Nassim. La comparaison prend celui de Dihia ; les imports sont adaptés et le moteur devient commun.
+
+BUT
+Conserver le fichier de connexion utilisé par Dihia et Nassim, en lui fournissant le moteur partagé au lieu d'en créer un autre.
+
+CHEMIN
+database/database.py → dihia/database/database.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+-   1 | from sqlmodel import SQLModel, create_engine
+    2 | 
+-   3 | from models.Passage import Passage  # noqa: F401
+-   4 | from models.patient import Patient  #    # noqa: F401
+-   5 | from models.utilisateur import Utilisateur  # noqa: F401
+    6 | 
+-   7 | DATABASE_URL = "sqlite:///urgences.db"
+    8 | 
+-   9 | engine = create_engine(
+-  10 |     DATABASE_URL,
+-  11 |     echo=True,
+-  12 |     connect_args={"check_same_thread": False}
+-  13 | )
+   14 | 
+-  15 | # Création des tables
+   16 | def create_db_and_tables():
+   17 |     SQLModel.metadata.create_all(engine)
+APRES :
++   1 | from sqlmodel import SQLModel
+    2 | 
++   3 | from commun.raccordement import engine
+    4 | 
++   5 | from dihia.models.Passage import Passage
++   6 | from dihia.models.patient import Patient
++   7 | from dihia.models.symptomes import Symptome
++   8 | from dihia.models.utilisateur import Utilisateur
+    9 | 
+   10 | 
+   11 | def create_db_and_tables():
+   12 |     SQLModel.metadata.create_all(engine)
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 1 — ajoutée/modifiée
+    from sqlmodel import SQLModel
+    Importe SQLModel, utilisé par la fonction de création de tables déjà présente dans ce fichier.
+
+Ligne APRES 3 — ajoutée/modifiée
+    from commun.raccordement import engine
+    Importe le moteur de base de données partagé : les requêtes des différentes parties visent ainsi la même base. Le chemin commun/raccordement.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 5 — ajoutée/modifiée
+    from dihia.models.Passage import Passage
+    Importe le modèle Passage de Dihia, qui représente une visite d'un patient. Le chemin dihia/models/Passage.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 6 — ajoutée/modifiée
+    from dihia.models.patient import Patient
+    Importe le modèle Patient de Dihia. Le chemin dihia/models/patient.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 7 — ajoutée/modifiée
+    from dihia.models.symptomes import Symptome
+    Importe le modèle Symptome de Dihia, afin que sa table soit connue lors de la préparation de la base. Le chemin dihia/models/symptomes.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 8 — ajoutée/modifiée
+    from dihia.models.utilisateur import Utilisateur
+    Importe le modèle Utilisateur de Dihia, pour les comptes de connexion. Le chemin dihia/models/utilisateur.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 11 — conservée, contexte
+    def create_db_and_tables():
+    Conserve le nom de la fonction de préparation de base utilisé par Dihia et Nassim.
+
+Ligne APRES 12 — conservée, contexte
+        SQLModel.metadata.create_all(engine)
+    Crée les tables manquantes des modèles déjà déclarés auprès de SQLModel. Les tables existantes et leurs données sont conservées.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 1
+    from sqlmodel import SQLModel, create_engine
+    Importait SQLModel et create_engine pour créer un moteur dans ce fichier. SQLModel est conservé ; la création du moteur est désormais faite une seule fois par le raccordement.
+
+Ligne AVANT 3
+    from models.Passage import Passage  # noqa: F401
+    Importait Passage depuis models/Passage.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun. Le commentaire noqa retiré était destiné à un outil de vérification, pas au fonctionnement Python.
+
+Ligne AVANT 4
+    from models.patient import Patient  #    # noqa: F401
+    Importait Patient depuis models/patient.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun. Le commentaire noqa retiré était destiné à un outil de vérification, pas au fonctionnement Python.
+
+Ligne AVANT 5
+    from models.utilisateur import Utilisateur  # noqa: F401
+    Importait Utilisateur depuis models/utilisateur.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun. Le commentaire noqa retiré était destiné à un outil de vérification, pas au fonctionnement Python.
+
+Ligne AVANT 7
+    DATABASE_URL = "sqlite:///urgences.db"
+    Définissait le chemin relatif sqlite:///urgences.db. Ce choix se fait désormais dans commun/raccordement.py avec un chemin lié à l'emplacement du projet.
+
+Ligne AVANT 9
+    engine = create_engine(
+    Créait un moteur local à ce fichier. Cette création est remplacée par l'import du moteur commun, exposé sous le même nom engine.
+
+Ligne AVANT 10
+        DATABASE_URL,
+    Définissait le chemin relatif sqlite:///urgences.db. Ce choix se fait désormais dans commun/raccordement.py avec un chemin lié à l'emplacement du projet.
+
+Ligne AVANT 11
+        echo=True,
+    Demandait l'affichage des requêtes SQL dans le terminal. Cette option n'est plus activée dans le moteur commun. Cela ne supprime pas les données.
+
+Ligne AVANT 12
+        connect_args={"check_same_thread": False}
+    Transmettait explicitement check_same_thread=False au pilote SQLite. Cette option n'est plus précisée dans ce fichier : il utilise les réglages du moteur commun créé par base_donnees.py.
+
+Ligne AVANT 13
+    )
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 15
+    # Création des tables
+    Commentaire de présentation retiré ou déplacé. Il expliquait le bloc suivant ; Python ne l’exécutait pas.

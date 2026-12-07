@@ -1,0 +1,99 @@
+{
+  "questionnaire": {
+    "id_questionnaire": 1,
+    "description": "Tri des urgences "
+  },
+  "questions": [
+    {
+      "id_question": 1,
+      "ordre": 1,
+      "obligatoire": true,
+      "libelle": "Le patient est-il conscient ?",
+      "choix": {"Oui": 0, "Confus": 10, "Inconscient": 15}
+    },
+    {
+      "id_question": 2,
+      "ordre": 2,
+      "obligatoire": true,
+      "libelle": "Comment est sa respiration ?",
+      "choix": {"Normale": 0, "Difficile": 10, "Très difficile": 15}
+    },
+    {
+      "id_question": 3,
+      "ordre": 3,
+      "obligatoire": true,
+      "libelle": "Y a-t-il un changement récent de la couleur de la peau ?",
+      "choix": {"Aucun": 0, "Pâleur ou rougeur": 5, "Teinte bleutée ou grisâtre": 10}
+    },
+    {
+      "id_question": 4,
+      "ordre": 4,
+      "obligatoire": true,
+      "libelle": "Le patient a-t-il une douleur à la poitrine ?",
+      "choix": {"Non": 0, "Oui": 10}
+    },
+    {
+      "id_question": 5,
+      "ordre": 5,
+      "obligatoire": true,
+      "libelle": "Y a-t-il un saignement ?",
+      "choix": {"Aucun": 0, "Léger": 5, "Abondant": 10}
+    },
+    {
+      "id_question": 6,
+      "ordre": 6,
+      "obligatoire": true,
+      "libelle": "Y a-t-il eu un traumatisme (chute, accident) ?",
+      "choix": {"Non": 0, "Léger": 5, "Important": 10}
+    },
+    {
+      "id_question": 7,
+      "ordre": 7,
+      "obligatoire": true,
+      "libelle": "Quel est le niveau de douleur ?",
+      "choix": {"Faible": 1, "Moyenne": 3, "Forte": 5}
+    },
+    {
+      "id_question": 8,
+      "ordre": 8,
+      "obligatoire": true,
+      "libelle": "Le patient a-t-il de la fièvre ?",
+      "choix": {"Non": 0, "Modérée": 1, "Élevée": 3}
+    },
+    {
+      "id_question": 9,
+      "ordre": 9,
+      "obligatoire": true,
+      "libelle": "Le patient est-il fragile (jeune enfant, personne âgée, femme enceinte) ?",
+      "choix": {"Non": 0, "Oui": 5}
+    },
+    {
+      "id_question": 10,
+      "ordre": 10,
+      "obligatoire": true,
+      "libelle": "Le patient a-t-il des antécédents médicaux connus (cœur, diabète, asthme...) ?",
+      "choix": {"Non": 0, "Oui": 2}
+    },
+    {
+      "id_question": 11,
+      "ordre": 11,
+      "obligatoire": true,
+      "libelle": "Le patient suit-il un traitement régulier (ex. anticoagulant) ?",
+      "choix": {"Non": 0, "Oui": 1}
+    },
+    {
+      "id_question": 12,
+      "ordre": 12,
+      "obligatoire": true,
+      "libelle": "Le patient a-t-il consommé de l'alcool récemment ?",
+      "choix": {"Non": 0, "Oui": 1}
+    },
+    {
+      "id_question": 13,
+      "ordre": 13,
+      "obligatoire": true,
+      "libelle": "Le patient est-il fumeur ?",
+      "choix": {"Non": 0, "Oui": 1}
+    }
+  ]
+}

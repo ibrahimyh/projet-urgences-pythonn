@@ -1,0 +1,92 @@
+EXPLICATIONS — nassim/services/statistics.py
+==============================================================================
+
+AVANT : Branche membre4-statistiques, commit a47ecb422c88ae6189fb126c8e1ec78ce9988b0c, fichier services/statistics.py.
+APRES : copie exacte de projet final/nassim/services/statistics.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Nassim. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Utiliser les modèles réels d'Imene au lieu des deux modèles provisoires de Nassim, sans changer ses calculs.
+
+CHEMIN
+services/statistics.py → nassim/services/statistics.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Les lignes de code changées sont des imports. Les fonctions qui suivent gardent leurs calculs et leur comportement.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    1 | from datetime import datetime
+    2 | from sqlmodel import func, select
+    3 | 
+-   4 | from box import Box
+-   5 | from models.evaluation import Evaluation
+-   6 | from models.Passage import STATUTS, Passage
+-   7 | from models.priorite import Priorite
+-   8 | from consultation_enregistree import ConsultationEnregistree
+    9 | 
+   10 | NIVEAUX = ("P1", "P2", "P3", "P4")
+   11 | 
+APRES :
+    1 | from datetime import datetime
+    2 | from sqlmodel import func, select
+    3 | 
++   4 | from ibrahim.box import Box
++   5 | from imene.repositories.evaluation import Evaluation
++   6 | from dihia.models.Passage import STATUTS, Passage
++   7 | from imene.repositories.priorite import PrioriteDB as Priorite
++   8 | from ibrahim.consultation_enregistree import ConsultationEnregistree
+    9 | 
+   10 | NIVEAUX = ("P1", "P2", "P3", "P4")
+   11 | 
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 4 — ajoutée/modifiée
+    from ibrahim.box import Box
+    Importe la classe Box d'Ibrahim, qui représente un box et sa disponibilité. Le chemin ibrahim/box.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 5 — ajoutée/modifiée
+    from imene.repositories.evaluation import Evaluation
+    Importe le modèle Evaluation d'Imene, qui relie un passage à son score et sa priorité. Le chemin imene/repositories/evaluation.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 6 — ajoutée/modifiée
+    from dihia.models.Passage import STATUTS, Passage
+    Importe les éléments STATUTS, Passage. Le chemin dihia/models/Passage.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 7 — ajoutée/modifiée
+    from imene.repositories.priorite import PrioriteDB as Priorite
+    Importe le modèle réel PrioriteDB d'Imene et lui donne le nom local Priorite : les calculs existants de Nassim continuent à utiliser ce nom. Le chemin imene/repositories/priorite.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 8 — ajoutée/modifiée
+    from ibrahim.consultation_enregistree import ConsultationEnregistree
+    Importe le modèle SQLModel d'Ibrahim qui conserve les consultations dans la base. Le chemin ibrahim/consultation_enregistree.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 4
+    from box import Box
+    Importait Box depuis box.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 5
+    from models.evaluation import Evaluation
+    Importait la classe Evaluation provisoire de Nassim. Le nouvel import utilise l'Evaluation réelle d'Imene pour éviter deux définitions concurrentes de la même table.
+
+Ligne AVANT 6
+    from models.Passage import STATUTS, Passage
+    Importait STATUTS, Passage depuis models/Passage.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 7
+    from models.priorite import Priorite
+    Importait la classe Priorite provisoire de Nassim. Le nouvel import prend PrioriteDB d'Imene et lui donne le nom local Priorite.
+
+Ligne AVANT 8
+    from consultation_enregistree import ConsultationEnregistree
+    Importait ConsultationEnregistree depuis consultation_enregistree.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.

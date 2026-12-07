@@ -1,0 +1,10 @@
+--- AVANT/.gitignore
++++ APRES/.gitignore
+@@ -5,3 +5,7 @@
+ build/
+ dist/
+ .DS_Store
++*.db
++*.db-wal
++*.db-shm
++*.db-journal
