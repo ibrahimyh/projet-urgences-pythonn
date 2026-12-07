@@ -1,0 +1,106 @@
+EXPLICATIONS — dihia/ui/pages/passage_frame.py
+==============================================================================
+
+AVANT : Branche feature/questionnaire-evaluation, commit 01f8bd20d773fc895b63fb83af49d15bd3415c28, fichier ui/pages/passage_frame.py.
+APRES : copie exacte de projet final/dihia/ui/pages/passage_frame.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Base de Dihia, complétée par Imene pour les passages/questionnaires/évaluations. AVANT est la version déjà complétée publiée par Imene : ces ajouts antérieurs ne sont pas attribués au raccordement local.
+
+BUT
+Départager les évaluations de même date par leur identifiant, comme dans la file d'attente.
+
+CHEMIN
+ui/pages/passage_frame.py → dihia/ui/pages/passage_frame.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    3 | 
+    4 | import customtkinter as ctk
+    5 | from sqlmodel import Session,select
+-   6 | from ui.pages.triage_page import afficher_page_triage
+-   7 | from repositories.evaluation import Evaluation
+-   8 | from database.database import engine
+-   9 | from models.Passage import Passage
+   10 | 
+   11 | 
+   12 | COULEURS = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#F9A825", "P4": "#388E3C"}
+APRES :
+    3 | 
+    4 | import customtkinter as ctk
+    5 | from sqlmodel import Session,select
++   6 | from imene.ui.pages.triage_page import afficher_page_triage
++   7 | from imene.repositories.evaluation import Evaluation
++   8 | from dihia.database.database import engine
++   9 | from dihia.models.Passage import Passage
+   10 | 
+   11 | 
+   12 | COULEURS = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#F9A825", "P4": "#388E3C"}
+
+Bloc 2
+AVANT :
+   24 |             evaluations = session.exec(
+   25 |                 select(Evaluation)
+   26 |                 .where(Evaluation.id_passage.in_(ids_passages))
+-  27 |                 .order_by(Evaluation.date_evaluation)
+   28 |             ).all()
+   29 |             for e in evaluations:
+   30 |                 priorites[e.id_passage] = f"P{e.id_priorite}"
+APRES :
+   24 |             evaluations = session.exec(
+   25 |                 select(Evaluation)
+   26 |                 .where(Evaluation.id_passage.in_(ids_passages))
++  27 |                 .order_by(Evaluation.date_evaluation, Evaluation.id_evaluation)
+   28 |             ).all()
+   29 |             for e in evaluations:
+   30 |                 priorites[e.id_passage] = f"P{e.id_priorite}"
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 6 — ajoutée/modifiée
+    from imene.ui.pages.triage_page import afficher_page_triage
+    Importe les éléments afficher_page_triage. Le chemin imene/ui/pages/triage_page.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 7 — ajoutée/modifiée
+    from imene.repositories.evaluation import Evaluation
+    Importe le modèle Evaluation d'Imene, qui relie un passage à son score et sa priorité. Le chemin imene/repositories/evaluation.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 8 — ajoutée/modifiée
+    from dihia.database.database import engine
+    Importe le moteur de base de données partagé : les requêtes des différentes parties visent ainsi la même base. Le chemin dihia/database/database.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 9 — ajoutée/modifiée
+    from dihia.models.Passage import Passage
+    Importe le modèle Passage de Dihia, qui représente une visite d'un patient. Le chemin dihia/models/Passage.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 27 — ajoutée/modifiée
+                    .order_by(Evaluation.date_evaluation, Evaluation.id_evaluation)
+    Trie les évaluations par date croissante, puis par identifiant croissant lorsque deux dates sont égales. La boucle située après remplace la priorité d’un passage à chaque évaluation : la dernière rencontrée reste retenue. L’identifiant départage les dates égales comme dans FileAttente.charger.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 6
+    from ui.pages.triage_page import afficher_page_triage
+    Importait afficher_page_triage depuis ui/pages/triage_page.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 7
+    from repositories.evaluation import Evaluation
+    Importait Evaluation depuis repositories/evaluation.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 8
+    from database.database import engine
+    Importait engine depuis database/database.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 9
+    from models.Passage import Passage
+    Importait Passage depuis models/Passage.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 27
+                    .order_by(Evaluation.date_evaluation)
+    Triait les évaluations uniquement par date. Le nouveau tri ajoute id_evaluation pour départager celles qui ont la même date.

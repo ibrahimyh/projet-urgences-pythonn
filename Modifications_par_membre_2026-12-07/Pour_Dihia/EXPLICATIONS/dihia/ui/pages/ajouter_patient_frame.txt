@@ -1,0 +1,62 @@
+EXPLICATIONS — dihia/ui/pages/ajouter_patient_frame.py
+==============================================================================
+
+AVANT : Branche feature/questionnaire-evaluation, commit 01f8bd20d773fc895b63fb83af49d15bd3415c28, fichier ui/pages/ajouter_patient_frame.py.
+APRES : copie exacte de projet final/dihia/ui/pages/ajouter_patient_frame.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Dihia. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver ce fichier dans le dossier du membre et adapter ses imports si nécessaire. Le code métier reste celui de la version de référence.
+
+CHEMIN
+ui/pages/ajouter_patient_frame.py → dihia/ui/pages/ajouter_patient_frame.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Les lignes de code changées sont des imports. Les fonctions qui suivent gardent leurs calculs et leur comportement.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    6 | from sqlalchemy.exc import SQLAlchemyError
+    7 | from sqlmodel import Session
+    8 | 
+-   9 | from database.database import engine
+-  10 | from models.patient import Patient
+   11 | 
+   12 | 
+   13 | def afficher_formulaire_ajout(parent, retour_liste):
+APRES :
+    6 | from sqlalchemy.exc import SQLAlchemyError
+    7 | from sqlmodel import Session
+    8 | 
++   9 | from dihia.database.database import engine
++  10 | from dihia.models.patient import Patient
+   11 | 
+   12 | 
+   13 | def afficher_formulaire_ajout(parent, retour_liste):
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 9 — ajoutée/modifiée
+    from dihia.database.database import engine
+    Importe le moteur de base de données partagé : les requêtes des différentes parties visent ainsi la même base. Le chemin dihia/database/database.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 10 — ajoutée/modifiée
+    from dihia.models.patient import Patient
+    Importe le modèle Patient de Dihia. Le chemin dihia/models/patient.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 9
+    from database.database import engine
+    Importait engine depuis database/database.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 10
+    from models.patient import Patient
+    Importait Patient depuis models/patient.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.

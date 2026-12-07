@@ -1,0 +1,70 @@
+--- AVANT/base_donnees.py
++++ APRES/ibrahim/base_donnees.py
+@@ -1,7 +1,7 @@
+ from sqlmodel import SQLModel, create_engine
+ from sqlalchemy import event
+ 
+-from box import Box
++from ibrahim.box import Box
+ 
+ 
+ def activer_cles_etrangeres(connexion, informations):
+
+--- AVANT/consultation.py
++++ APRES/ibrahim/consultation.py
+@@ -41,7 +41,7 @@
+         return self.heure_fin - self.heure_debut
+ 
+     def enregistrer(self, session):
+-        from consultation_enregistree import ConsultationEnregistree
++        from ibrahim.consultation_enregistree import ConsultationEnregistree
+ 
+         if self.enregistrement is None:
+             self.enregistrement = ConsultationEnregistree.depuis_consultation(self)
+
+--- AVANT/file_attente.py
++++ APRES/ibrahim/file_attente.py
+@@ -2,7 +2,7 @@
+ from datetime import datetime
+ from sqlmodel import select
+ 
+-from consultation import Consultation
++from ibrahim.consultation import Consultation
+ 
+ 
+ class FileAttente:
+@@ -95,7 +95,7 @@
+             raise ValueError("Une session est nécessaire pour prendre en charge ce passage.")
+         try:
+             if session is not None:
+-                from consultation_enregistree import ConsultationEnregistree
++                from ibrahim.consultation_enregistree import ConsultationEnregistree
+ 
+                 session.refresh(passage)
+                 session.refresh(box)
+--- AVANT/ui/pages/boxes_frame.py
++++ APRES/ibrahim/ui/pages/boxes_frame.py
+@@ -5,9 +5,9 @@
+ from sqlalchemy.exc import SQLAlchemyError
+ from sqlmodel import Session
+ 
+-from box import Box
+-from consultation import Consultation
+-from consultation_enregistree import ConsultationEnregistree
++from ibrahim.box import Box
++from ibrahim.consultation import Consultation
++from ibrahim.consultation_enregistree import ConsultationEnregistree
+ 
+ 
+ def afficher_page_boxes(parent, moteur, classe_passage):
+--- AVANT/ui/pages/file_attente_frame.py
++++ APRES/ibrahim/ui/pages/file_attente_frame.py
+@@ -5,7 +5,7 @@
+ from sqlalchemy.exc import SQLAlchemyError
+ from sqlmodel import Session
+ 
+-from box import Box
++from ibrahim.box import Box
+ 
+ 
+ def afficher_page_file_attente(parent, moteur, charger_file):

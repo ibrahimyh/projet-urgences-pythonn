@@ -1,0 +1,215 @@
+--- AVANT/ui/pages/passage_frame.py
++++ APRES/dihia/ui/pages/passage_frame.py
+@@ -3,10 +3,10 @@
+ 
+ import customtkinter as ctk
+ from sqlmodel import Session,select
+-from ui.pages.triage_page import afficher_page_triage
+-from repositories.evaluation import Evaluation
+-from database.database import engine
+-from models.Passage import Passage
++from imene.ui.pages.triage_page import afficher_page_triage
++from imene.repositories.evaluation import Evaluation
++from dihia.database.database import engine
++from dihia.models.Passage import Passage
+ 
+ 
+ COULEURS = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#F9A825", "P4": "#388E3C"}
+@@ -24,7 +24,7 @@
+             evaluations = session.exec(
+                 select(Evaluation)
+                 .where(Evaluation.id_passage.in_(ids_passages))
+-                .order_by(Evaluation.date_evaluation)
++                .order_by(Evaluation.date_evaluation, Evaluation.id_evaluation)
+             ).all()
+             for e in evaluations:
+                 priorites[e.id_passage] = f"P{e.id_priorite}"
+--- AVANT/ui/pages/patients_frame.py
++++ APRES/dihia/ui/pages/patients_frame.py
+@@ -5,12 +5,12 @@
+ import customtkinter as ctk
+ from sqlmodel import Session, select
+ 
+-from database.database import engine
+-from models.Passage import Passage
+-from models.patient import Patient
+-from ui.pages.ajouter_patient_frame import afficher_formulaire_ajout
+-from ui.pages.evaluations_frame import afficher_evaluations_patient
+-from ui.pages.passage_frame import (
++from dihia.database.database import engine
++from dihia.models.Passage import Passage
++from dihia.models.patient import Patient
++from dihia.ui.pages.ajouter_patient_frame import afficher_formulaire_ajout
++from imene.ui.pages.evaluations_frame import afficher_evaluations_patient
++from dihia.ui.pages.passage_frame import (
+     afficher_formulaire_passage,
+     afficher_historique_passages,
+ )
+@@ -514,7 +514,10 @@
+                 patient = Patient.obtenir(session, id_patient)
+ 
+                 if patient:
+-                 patient.supprimer_patient(session)
++                    if patient.passages:
++                        messagebox.showwarning("Patient", "Ce patient possède un historique de passages.")
++                        return
++                    patient.supprimer_patient(session)
+                
+ 
+                 else:
+
+--- AVANT/repositories/database.py
++++ APRES/imene/repositories/database.py
+@@ -1,17 +1,18 @@
+-from sqlmodel import SQLModel,create_engine
+-from  repositories.priorite import PrioriteDB
+-from repositories.evaluation import Evaluation
+-from repositories.reponse import ReponseDB
+-from models.patient import Patient
+-from models.Passage import Passage
++from sqlmodel import SQLModel
+ 
++from commun.raccordement import engine
+ 
+-engine = create_engine("sqlite:///urgences.db")
++from imene.repositories.priorite import PrioriteDB
++from imene.repositories.evaluation import Evaluation
++from imene.repositories.reponse import ReponseDB
++from dihia.models.patient import Patient
++from dihia.models.Passage import Passage
+ 
+ 
+ def creer_base():
+     SQLModel.metadata.create_all(engine)
+ 
+-if __name__=="__main__":
++
++if __name__ == "__main__":
+     creer_base()
+     print("base créér")
+--- AVANT/repositories/donnees_initiales.py
++++ APRES/imene/repositories/donnees_initiales.py
+@@ -1,6 +1,6 @@
+ from sqlmodel import Session, select
+-from database.database import engine
+-from repositories.priorite import PrioriteDB
++from dihia.database.database import engine
++from imene.repositories.priorite import PrioriteDB
+ 
+ 
+ def initialiser_priorites():
+
+
+
+--- AVANT/repositories/triage_repo.py
++++ APRES/imene/repositories/triage_repo.py
+@@ -1,10 +1,10 @@
+ from sqlmodel import Session,select
+ from datetime import datetime, timezone
+-from repositories.evaluation import Evaluation
+-from database.database import engine
+-from repositories.reponse import ReponseDB
+-from models.patient import Patient
+-from models.Passage import Passage
++from imene.repositories.evaluation import Evaluation
++from dihia.database.database import engine
++from imene.repositories.reponse import ReponseDB
++from dihia.models.patient import Patient
++from dihia.models.Passage import Passage
+ 
+ NUMERO = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
+ 
+@@ -12,6 +12,11 @@
+ def enregistrer_evaluation(id_passage, score, niveau, reponses): #c les donnee que l'utilisateur insére
+     """ reponses = liste d'objets ReponseDB """
+     with Session(engine) as session:
++        passage = session.get(Passage, id_passage)
++        if passage is None:
++            raise ValueError("Ce passage n'existe pas.")
++        if passage.statut != "EN_ATTENTE":
++            raise ValueError("Ce passage n'est plus en attente.")
+         evaluation = Evaluation(
+             id_passage=id_passage,
+             id_priorite=NUMERO[niveau],
+@@ -147,6 +152,7 @@
+         for reponse in reponses:
+             session.delete(reponse)
+ 
++        session.flush()
+         session.delete(evaluation)
+         session.commit()
+         return True
+--- AVANT/services/triage.py
++++ APRES/imene/services/triage.py
+@@ -1,13 +1,16 @@
+ import json
+-from models.questionnaire import Question
+-from repositories.reponse import ReponseDB
+-from repositories.triage_repo import enregistrer_evaluation
++from pathlib import Path
++from imene.models.questionnaire import Question
++from imene.repositories.reponse import ReponseDB
++from imene.repositories.triage_repo import enregistrer_evaluation
+ 
+ 
+ SEUIL_ARRET = 15 
+ 
+ #lire le fichier de json qui contient des question
+-def charger_question(chemin="data/questions.json"):
++def charger_question(chemin=None):
++    if chemin is None:
++        chemin = Path(__file__).resolve().parents[1] / "data" / "questions.json"
+     # utf-8 pour pouvoir lire les accents
+     # avec with le fichier se ferme automatiquement
+     with open(chemin,encoding="utf-8") as f:
+
+--- AVANT/ui/pages/triage_page.py
++++ APRES/imene/ui/pages/triage_page.py
+@@ -2,8 +2,9 @@
+ from tkinter import messagebox
+ 
+ import customtkinter as ctk
++from sqlalchemy.exc import SQLAlchemyError
+ 
+-from services.triage import charger_question, passer_evaluation, SEUIL_ARRET
++from imene.services.triage import charger_question, passer_evaluation, SEUIL_ARRET
+ 
+ COULEURS = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#F9A825", "P4": "#388E3C"}
+ TEXTES = {
+@@ -150,7 +151,14 @@
+             if q.id_question in etat["reponses"]
+         }
+ 
+-        resultat = passer_evaluation(id_passage, questions, reponses_finales)
++        try:
++            resultat = passer_evaluation(id_passage, questions, reponses_finales)
++        except ValueError as erreur:
++            messagebox.showwarning("Questionnaire", str(erreur))
++            return
++        except SQLAlchemyError:
++            messagebox.showerror("Erreur", "L'évaluation n'a pas pu être enregistrée.")
++            return
+         niveau = resultat["priorite"]
+ 
+         for widget in carte.winfo_children():
+--- AVANT/ui/pages/evaluations_frame.py
++++ APRES/imene/ui/pages/evaluations_frame.py
+@@ -4,12 +4,12 @@
+ import customtkinter as ctk
+ from sqlmodel import Session, select
+ 
+-from database.database import engine
+-from models.Passage import Passage
+-from repositories.evaluation import Evaluation
+-from repositories.reponse import ReponseDB
+-from repositories.triage_repo import supprimer_evaluation
+-from services.triage import charger_question
++from dihia.database.database import engine
++from dihia.models.Passage import Passage
++from imene.repositories.evaluation import Evaluation
++from imene.repositories.reponse import ReponseDB
++from imene.repositories.triage_repo import supprimer_evaluation
++from imene.services.triage import charger_question
+ 
+ COULEURS = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#F9A825", "P4": "#388E3C"}
+ 

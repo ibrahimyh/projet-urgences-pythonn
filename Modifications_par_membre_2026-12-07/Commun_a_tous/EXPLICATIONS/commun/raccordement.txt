@@ -1,0 +1,145 @@
+EXPLICATIONS — commun/raccordement.py
+==============================================================================
+
+AVANT : Nouveau fichier commun : aucune version AVANT.
+APRES : copie exacte de projet final/commun/raccordement.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Nouveau fichier commun ajouté pendant le raccordement ; il réutilise les fonctions de base des membres.
+
+BUT
+Définir un moteur partagé et préparer les tables, les index, les priorités et les boxes de départ en appelant les fonctions des membres.
+
+CHEMIN
+(nouveau fichier) → commun/raccordement.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+(aucune ligne : ajout)
+APRES :
++   1 | import os
++   2 | from pathlib import Path
++   3 | 
++   4 | from sqlmodel import Session, select
++   5 | 
++   6 | from ibrahim.base_donnees import creer_moteur, creer_tables
++   7 | 
++   8 | 
++   9 | chemin = Path(os.environ.get("URGENCES_DB", Path(__file__).resolve().parents[1] / "urgences.db"))
++  10 | engine = creer_moteur(chemin)
++  11 | 
++  12 | 
++  13 | def preparer_application():
++  14 |     from dihia.database.database import create_db_and_tables
++  15 |     from imene.repositories.database import creer_base
++  16 |     from imene.repositories.donnees_initiales import initialiser_priorites
++  17 |     from ibrahim.box import Box
++  18 |     from ibrahim.consultation_enregistree import ConsultationEnregistree
++  19 | 
++  20 |     create_db_and_tables()
++  21 |     creer_base()
++  22 |     creer_tables(engine)
++  23 |     initialiser_priorites()
++  24 |     with Session(engine) as session:
++  25 |         if not session.exec(select(Box)).first():
++  26 |             for numero in range(1, 5):
++  27 |                 session.add(Box(numero, salle="Salle " + str(numero), batiment="A"))
++  28 |             session.commit()
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 1 — ajoutée/modifiée
+    import os
+    Importe os pour lire éventuellement le chemin de base URGENCES_DB.
+
+Ligne APRES 2 — ajoutée/modifiée
+    from pathlib import Path
+    Importe Path pour construire un chemin vers urgences.db.
+
+Ligne APRES 4 — ajoutée/modifiée
+    from sqlmodel import Session, select
+    Importe Session et select, utilisés uniquement pour préparer les boxes de départ.
+
+Ligne APRES 6 — ajoutée/modifiée
+    from ibrahim.base_donnees import creer_moteur, creer_tables
+    Importe les fonctions d'Ibrahim qui créent le moteur SQLite et préparent les tables et index. Le chemin ibrahim/base_donnees.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 9 — ajoutée/modifiée
+    chemin = Path(os.environ.get("URGENCES_DB", Path(__file__).resolve().parents[1] / "urgences.db"))
+    Lit URGENCES_DB si elle est définie. Sinon, __file__ désigne commun/raccordement.py ; parents[1] remonte à la racine du projet, puis / ajoute urgences.db. Le moteur utilise ainsi la base commune à la racine malgré le nouveau sous-dossier commun.
+
+Ligne APRES 10 — ajoutée/modifiée
+    engine = creer_moteur(chemin)
+    Crée le moteur unique que database/database.py et repositories/database.py exposent ensuite chacun sous leur nom habituel engine.
+
+Ligne APRES 13 — ajoutée/modifiée
+    def preparer_application():
+    Définit la fonction qui coordonne le démarrage commun, sans mélanger les définitions de classes des membres.
+
+Ligne APRES 14 — ajoutée/modifiée
+        from dihia.database.database import create_db_and_tables
+    Importe la fonction de préparation conservée dans le fichier de base de Dihia. Le chemin dihia/database/database.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 15 — ajoutée/modifiée
+        from imene.repositories.database import creer_base
+    Importe la fonction de préparation conservée dans le fichier de base d'Imene. Le chemin imene/repositories/database.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 16 — ajoutée/modifiée
+        from imene.repositories.donnees_initiales import initialiser_priorites
+    Importe la fonction d'Imene qui prépare les quatre priorités si elles manquent. Le chemin imene/repositories/donnees_initiales.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 17 — ajoutée/modifiée
+        from ibrahim.box import Box
+    Importe la classe Box d'Ibrahim, qui représente un box et sa disponibilité. Le chemin ibrahim/box.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 18 — ajoutée/modifiée
+        from ibrahim.consultation_enregistree import ConsultationEnregistree
+    Importe le modèle SQLModel d'Ibrahim qui conserve les consultations dans la base. Le chemin ibrahim/consultation_enregistree.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 20 — ajoutée/modifiée
+        create_db_and_tables()
+    Appelle la fonction conservée dans database/database.py.
+
+Ligne APRES 21 — ajoutée/modifiée
+        creer_base()
+    Appelle la fonction conservée dans repositories/database.py. SQLModel ne recrée pas les tables qui existent déjà.
+
+Ligne APRES 22 — ajoutée/modifiée
+        creer_tables(engine)
+    Réutilise la préparation d'Ibrahim, notamment pour vérifier aussi les index manquants sur des tables qui existaient déjà.
+
+Ligne APRES 23 — ajoutée/modifiée
+        initialiser_priorites()
+    Initialise les priorités avec la fonction d'Imene.
+
+Ligne APRES 24 — ajoutée/modifiée
+        with Session(engine) as session:
+    Ouvre une session pour examiner les boxes existants.
+
+Ligne APRES 25 — ajoutée/modifiée
+            if not session.exec(select(Box)).first():
+    Entre dans le bloc suivant seulement si aucun box n'est enregistré.
+
+Ligne APRES 26 — ajoutée/modifiée
+                for numero in range(1, 5):
+    Parcourt 1, 2, 3 et 4. Il s'agit du nombre de boxes de départ proposé lors du raccordement.
+
+Ligne APRES 27 — ajoutée/modifiée
+                    session.add(Box(numero, salle="Salle " + str(numero), batiment="A"))
+    Ajoute chaque box de départ avec sa salle et le bâtiment A. Ce choix est à relire avec le groupe ; les boxes déjà présents ne sont pas modifiés.
+
+Ligne APRES 28 — ajoutée/modifiée
+                session.commit()
+    Valide la création des boxes lorsqu'elle a été nécessaire.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+Aucune instruction retirée.
+
+CHOIX A VALIDER ENSEMBLE
+Quatre boxes, Salle 1 à Salle 4 et bâtiment A : valeur de départ proposée lors du raccordement, pas une obligation attribuée au professeur. Ce bloc ne crée des boxes que si la table est vide.

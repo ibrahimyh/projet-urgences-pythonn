@@ -1,0 +1,141 @@
+EXPLICATIONS — dihia/ui/pages/patients_frame.py
+==============================================================================
+
+AVANT : Branche feature/questionnaire-evaluation, commit 01f8bd20d773fc895b63fb83af49d15bd3415c28, fichier ui/pages/patients_frame.py.
+APRES : copie exacte de projet final/dihia/ui/pages/patients_frame.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Base de Dihia, complétée par Imene pour les passages/questionnaires/évaluations. AVANT est la version déjà complétée publiée par Imene : ces ajouts antérieurs ne sont pas attribués au raccordement local.
+
+BUT
+Refuser la suppression d'un patient ayant des passages, pour conserver son historique et respecter les liens en base.
+
+CHEMIN
+ui/pages/patients_frame.py → dihia/ui/pages/patients_frame.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    5 | import customtkinter as ctk
+    6 | from sqlmodel import Session, select
+    7 | 
+-   8 | from database.database import engine
+-   9 | from models.Passage import Passage
+-  10 | from models.patient import Patient
+-  11 | from ui.pages.ajouter_patient_frame import afficher_formulaire_ajout
+-  12 | from ui.pages.evaluations_frame import afficher_evaluations_patient
+-  13 | from ui.pages.passage_frame import (
+   14 |     afficher_formulaire_passage,
+   15 |     afficher_historique_passages,
+   16 | )
+APRES :
+    5 | import customtkinter as ctk
+    6 | from sqlmodel import Session, select
+    7 | 
++   8 | from dihia.database.database import engine
++   9 | from dihia.models.Passage import Passage
++  10 | from dihia.models.patient import Patient
++  11 | from dihia.ui.pages.ajouter_patient_frame import afficher_formulaire_ajout
++  12 | from imene.ui.pages.evaluations_frame import afficher_evaluations_patient
++  13 | from dihia.ui.pages.passage_frame import (
+   14 |     afficher_formulaire_passage,
+   15 |     afficher_historique_passages,
+   16 | )
+
+Bloc 2
+AVANT :
+  514 |                 patient = Patient.obtenir(session, id_patient)
+  515 | 
+  516 |                 if patient:
+- 517 |                  patient.supprimer_patient(session)
+  518 |                
+  519 | 
+  520 |                 else:
+APRES :
+  514 |                 patient = Patient.obtenir(session, id_patient)
+  515 | 
+  516 |                 if patient:
++ 517 |                     if patient.passages:
++ 518 |                         messagebox.showwarning("Patient", "Ce patient possède un historique de passages.")
++ 519 |                         return
++ 520 |                     patient.supprimer_patient(session)
+  521 |                
+  522 | 
+  523 |                 else:
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 8 — ajoutée/modifiée
+    from dihia.database.database import engine
+    Importe le moteur de base de données partagé : les requêtes des différentes parties visent ainsi la même base. Le chemin dihia/database/database.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 9 — ajoutée/modifiée
+    from dihia.models.Passage import Passage
+    Importe le modèle Passage de Dihia, qui représente une visite d'un patient. Le chemin dihia/models/Passage.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 10 — ajoutée/modifiée
+    from dihia.models.patient import Patient
+    Importe le modèle Patient de Dihia. Le chemin dihia/models/patient.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 11 — ajoutée/modifiée
+    from dihia.ui.pages.ajouter_patient_frame import afficher_formulaire_ajout
+    Importe les éléments afficher_formulaire_ajout. Le chemin dihia/ui/pages/ajouter_patient_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 12 — ajoutée/modifiée
+    from imene.ui.pages.evaluations_frame import afficher_evaluations_patient
+    Importe les éléments afficher_evaluations_patient. Le chemin imene/ui/pages/evaluations_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 13 — ajoutée/modifiée
+    from dihia.ui.pages.passage_frame import (
+    Importe les éléments (. Le chemin dihia/ui/pages/passage_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 517 — ajoutée/modifiée
+                        if patient.passages:
+    Regarde si le patient possède au moins un passage dans son historique. Une liste non vide est considérée vraie par le if.
+
+Ligne APRES 518 — ajoutée/modifiée
+                            messagebox.showwarning("Patient", "Ce patient possède un historique de passages.")
+    Affiche une fenêtre d’avertissement. Le premier texte est le titre de la fenêtre ; le second explique pourquoi la suppression ne sera pas effectuée.
+
+Ligne APRES 519 — ajoutée/modifiée
+                            return
+    Termine la fonction de suppression. On n’exécute donc pas patient.supprimer_patient(session) pour ce patient.
+
+Ligne APRES 520 — ajoutée/modifiée
+                        patient.supprimer_patient(session)
+    Appelle la suppression déjà écrite par Dihia si le patient n’a aucun passage. Cet appel existait avant ; son indentation a été ajustée pour ajouter la vérification au-dessus.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 8
+    from database.database import engine
+    Importait engine depuis database/database.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 9
+    from models.Passage import Passage
+    Importait Passage depuis models/Passage.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 10
+    from models.patient import Patient
+    Importait Patient depuis models/patient.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 11
+    from ui.pages.ajouter_patient_frame import afficher_formulaire_ajout
+    Importait afficher_formulaire_ajout depuis ui/pages/ajouter_patient_frame.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 12
+    from ui.pages.evaluations_frame import afficher_evaluations_patient
+    Importait afficher_evaluations_patient depuis ui/pages/evaluations_frame.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 13
+    from ui.pages.passage_frame import (
+    Importait ( depuis ui/pages/passage_frame.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 517
+                     patient.supprimer_patient(session)
+    Supprimait le patient sans le nouveau contrôle d'historique. Le même appel reste disponible dans le else, uniquement lorsque le patient n'a aucun passage.
