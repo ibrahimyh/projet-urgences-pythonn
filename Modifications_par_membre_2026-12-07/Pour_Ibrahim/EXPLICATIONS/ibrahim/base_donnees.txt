@@ -1,0 +1,52 @@
+EXPLICATIONS — ibrahim/base_donnees.py
+==============================================================================
+
+AVANT : Branche feature/ibrahimyh, commit bda91acb2bd295db03c48a9fb23d5c878bca6564, fichier base_donnees.py.
+APRES : copie exacte de projet final/ibrahim/base_donnees.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Ibrahim. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver ce fichier dans le dossier du membre et adapter ses imports si nécessaire. Le code métier reste celui de la version de référence.
+
+CHEMIN
+base_donnees.py → ibrahim/base_donnees.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Les lignes de code changées sont des imports. Les fonctions qui suivent gardent leurs calculs et leur comportement.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    1 | from sqlmodel import SQLModel, create_engine
+    2 | from sqlalchemy import event
+    3 | 
+-   4 | from box import Box
+    5 | 
+    6 | 
+    7 | def activer_cles_etrangeres(connexion, informations):
+APRES :
+    1 | from sqlmodel import SQLModel, create_engine
+    2 | from sqlalchemy import event
+    3 | 
++   4 | from ibrahim.box import Box
+    5 | 
+    6 | 
+    7 | def activer_cles_etrangeres(connexion, informations):
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 4 — ajoutée/modifiée
+    from ibrahim.box import Box
+    Importe la classe Box d'Ibrahim, qui représente un box et sa disponibilité. Le chemin ibrahim/box.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 4
+    from box import Box
+    Importait Box depuis box.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.

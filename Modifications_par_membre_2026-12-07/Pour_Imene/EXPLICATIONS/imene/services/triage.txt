@@ -1,0 +1,101 @@
+EXPLICATIONS — imene/services/triage.py
+==============================================================================
+
+AVANT : Branche feature/questionnaire-evaluation, commit 01f8bd20d773fc895b63fb83af49d15bd3415c28, fichier services/triage.py.
+APRES : copie exacte de projet final/imene/services/triage.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Imene. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Trouver le JSON des questions depuis l'emplacement du module d'Imene, même quand on lance le projet depuis un autre dossier.
+
+CHEMIN
+services/triage.py → imene/services/triage.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    1 | import json
+-   2 | from models.questionnaire import Question
+-   3 | from repositories.reponse import ReponseDB
+-   4 | from repositories.triage_repo import enregistrer_evaluation
+    5 | 
+    6 | 
+    7 | SEUIL_ARRET = 15 
+    8 | 
+    9 | #lire le fichier de json qui contient des question
+-  10 | def charger_question(chemin="data/questions.json"):
+   11 |     # utf-8 pour pouvoir lire les accents
+   12 |     # avec with le fichier se ferme automatiquement
+   13 |     with open(chemin,encoding="utf-8") as f:
+APRES :
+    1 | import json
++   2 | from pathlib import Path
++   3 | from imene.models.questionnaire import Question
++   4 | from imene.repositories.reponse import ReponseDB
++   5 | from imene.repositories.triage_repo import enregistrer_evaluation
+    6 | 
+    7 | 
+    8 | SEUIL_ARRET = 15 
+    9 | 
+   10 | #lire le fichier de json qui contient des question
++  11 | def charger_question(chemin=None):
++  12 |     if chemin is None:
++  13 |         chemin = Path(__file__).resolve().parents[1] / "data" / "questions.json"
+   14 |     # utf-8 pour pouvoir lire les accents
+   15 |     # avec with le fichier se ferme automatiquement
+   16 |     with open(chemin,encoding="utf-8") as f:
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 2 — ajoutée/modifiée
+    from pathlib import Path
+    Importe Path, fourni par la bibliothèque standard de Python, pour construire le chemin du fichier des questions.
+
+Ligne APRES 3 — ajoutée/modifiée
+    from imene.models.questionnaire import Question
+    Importe la classe Question d'Imene, utilisée pour charger les questions du JSON. Le chemin imene/models/questionnaire.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 4 — ajoutée/modifiée
+    from imene.repositories.reponse import ReponseDB
+    Importe le modèle ReponseDB d'Imene, qui enregistre les réponses d'une évaluation. Le chemin imene/repositories/reponse.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 5 — ajoutée/modifiée
+    from imene.repositories.triage_repo import enregistrer_evaluation
+    Importe les éléments enregistrer_evaluation. Le chemin imene/repositories/triage_repo.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 11 — ajoutée/modifiée
+    def charger_question(chemin=None):
+    Le paramètre chemin vaut maintenant None par défaut. Un appelant peut toujours fournir son propre chemin ; sans chemin fourni, la fonction calculera celui du projet.
+
+Ligne APRES 12 — ajoutée/modifiée
+        if chemin is None:
+    Vérifie si aucun chemin n’a été fourni. Si l’appelant en a fourni un, on le conserve.
+
+Ligne APRES 13 — ajoutée/modifiée
+            chemin = Path(__file__).resolve().parents[1] / "data" / "questions.json"
+    __file__ désigne imene/services/triage.py ; resolve() obtient son chemin absolu ; parents[1] remonte au dossier imene ; / ajoute data/questions.json. Les questions sont retrouvées même si le dossier courant est ailleurs.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 2
+    from models.questionnaire import Question
+    Importait Question depuis models/questionnaire.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 3
+    from repositories.reponse import ReponseDB
+    Importait ReponseDB depuis repositories/reponse.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 4
+    from repositories.triage_repo import enregistrer_evaluation
+    Importait enregistrer_evaluation depuis repositories/triage_repo.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 10
+    def charger_question(chemin="data/questions.json"):
+    Définissait le chargement avec data/questions.json comme chemin relatif par défaut. Le paramètre vaut maintenant None par défaut, puis le chemin est calculé depuis le module. Un chemin fourni explicitement reste accepté.

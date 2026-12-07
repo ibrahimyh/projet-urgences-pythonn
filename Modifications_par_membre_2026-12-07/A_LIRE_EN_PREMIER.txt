@@ -1,0 +1,14 @@
+MODIFICATIONS PAR MEMBRE — VERSION LOCALE DU 7 DÉCEMBRE 2026
+
+Ce dossier compare les sources publiées qui ont servi au raccordement aux fichiers actuels de « projet final », rangés par membre, avec le navigateur de Nassim réintégré.
+
+Pour_Dihia / Pour_Imene / Pour_Ibrahim / Pour_Nassim : chacun retrouve les versions AVANT, les fichiers APRES complets, les explications ligne par ligne et l’inventaire de sa branche.
+Commun_a_tous : main, raccordement, configuration et README à relire ensemble.
+Commun_a_tous/CONFIGURATION_DEPOT : comparaison ligne par ligne du .gitignore de dev, distinct des fichiers de l’application exportée.
+
+Pour lire une modification : ouvrir A_LIRE.txt du membre, puis EXPLICATIONS et le fichier concerné. Les numéros APRES correspondent exactement aux copies APRES. Les anciennes lignes remplacées ont aussi leur explication. MODIFICATIONS.diff montre les différences sans reformulation.
+Un déplacement de fichier ou un import adapté n’est pas présenté comme une nouvelle fonction métier. Les fichiers inchangés sont indiqués comme tels.
+Les versions AVANT sont identifiées par leur chemin et leur commit ; elles ne sont pas une promesse sur les futures mises à jour de GitHub. Les pages patients et passages sont partagées entre Dihia et Imene et apparaissent dans les deux dossiers pour relecture.
+
+Il s’agit d’un dossier de comparaison : les sous-dossiers APRES ne se lancent pas indépendamment. Pour utiliser l’application, garder le projet final complet et lancer son main.py.
+Aucun commit, push ou envoi aux membres n’a été effectué. La création de ce dossier ne change ni le code ni les données de l’application.

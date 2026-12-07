@@ -1,0 +1,32 @@
+POUR IMENE — MODIFICATIONS DU PROJET COMMUN
+
+Questionnaire, questions JSON, réponses, évaluations et priorités. Les deux pages communes de Dihia/Imene sont également fournies ici pour relecture.
+
+AVANT : versions publiées identifiées par leur branche et leur commit dans chaque explication.
+APRES : copies exactes des fichiers actuels de projet final, avec leurs nouveaux chemins.
+EXPLICATIONS : différences numérotées puis explication de chaque ligne de code changée, y compris les anciennes lignes remplacées.
+MODIFICATIONS.diff : comparaison ; - correspond à AVANT, + à APRES.
+
+Les fichiers seulement déplacés sont aussi présents et clairement marqués comme inchangés.
+Pour main.py, le raccordement de base, pyproject et le README, lire Commun_a_tous.
+Ces dossiers de relecture ne constituent pas des applications indépendantes. Le projet complet reste projet final.
+Les adaptations locales ne sont pas attribuées à l’auteur du fichier d’origine.
+
+FICHIERS À RELIRE :
+- dihia/ui/pages/passage_frame.py : lignes adaptées, voir son explication.
+- dihia/ui/pages/patients_frame.py : lignes adaptées, voir son explication.
+- imene/models/questionnaire.py : code inchangé, chemin conservé ou déplacé.
+- imene/repositories/database.py : lignes adaptées, voir son explication.
+- imene/repositories/donnees_initiales.py : lignes adaptées, voir son explication.
+- imene/repositories/evaluation.py : code inchangé, chemin conservé ou déplacé.
+- imene/repositories/priorite.py : code inchangé, chemin conservé ou déplacé.
+- imene/repositories/reponse.py : code inchangé, chemin conservé ou déplacé.
+- imene/repositories/triage_repo.py : lignes adaptées, voir son explication.
+- imene/services/triage.py : lignes adaptées, voir son explication.
+- imene/data/questions.json : code inchangé, chemin conservé ou déplacé.
+- imene/ui/pages/triage_page.py : lignes adaptées, voir son explication.
+- imene/ui/pages/evaluations_frame.py : lignes adaptées, voir son explication.
+
+INVENTAIRE DE LA BRANCHE
+INVENTAIRE_BRANCHE.txt situe chaque fichier de ta branche : repris, rangé ailleurs, remplacé ou non inclus.
+Aucun fichier n’a été supprimé ou modifié sur GitHub pour préparer ce dossier.

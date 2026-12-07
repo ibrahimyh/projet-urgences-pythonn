@@ -1,0 +1,81 @@
+INVENTAIRE DE LA BRANCHE DE IMENE
+Branche : feature/questionnaire-evaluation
+Commit de référence : 01f8bd20d773fc895b63fb83af49d15bd3415c28
+
+Une branche contient aussi des copies des fichiers des autres membres. Leur présence ne signifie pas que son propriétaire a écrit chaque fichier.
+Les sources choisies pour le projet commun et leurs commits sont précisés dans les explications.
+
+.gitignore
+    Règles du dépôt non incluses dans le dossier d’application exporté. Les quatre règles SQLite ajoutées lors du raccordement sont détaillées dans Commun_a_tous/RETRAITS_ET_DONNEES.txt.
+
+README.md
+    Rangé dans projet final/README.md. Source comparée : Ibrahim, commit bda91ac. Lire les explications dans Commun_a_tous.
+
+Tests/test_donnees_initiales.py
+    Fichier de test non inclus dans la livraison simplifiée. Il reste sur la branche ; il n’a pas été effacé sur GitHub.
+
+Tests/test_triage.py
+    Fichier de test non inclus dans la livraison simplifiée. Il reste sur la branche ; il n’a pas été effacé sur GitHub.
+
+Tests/test_triage_repo.py
+    Fichier de test non inclus dans la livraison simplifiée. Il reste sur la branche ; il n’a pas été effacé sur GitHub.
+
+creer_base.py
+    Utilitaire non inclus dans la livraison simplifiée à un seul fichier de lancement. main.py appelle preparer_application, qui prépare les tables et les données de départ.
+
+data/questions.json
+    Rangé dans projet final/imene/data/questions.json. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+database/database.py
+    Rangé dans projet final/dihia/database/database.py. Source comparée : Dihia, commit dfbc376. Lire les explications dans Pour_Dihia, Pour_Nassim.
+
+models/questionnaire.py
+    Rangé dans projet final/imene/models/questionnaire.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+repositories/donnees_initiales.py
+    Rangé dans projet final/imene/repositories/donnees_initiales.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+repositories/evaluation.py
+    Rangé dans projet final/imene/repositories/evaluation.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+repositories/priorite.py
+    Rangé dans projet final/imene/repositories/priorite.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+repositories/reponse.py
+    Rangé dans projet final/imene/repositories/reponse.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+repositories/triage_repo.py
+    Rangé dans projet final/imene/repositories/triage_repo.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+services/triage.py
+    Rangé dans projet final/imene/services/triage.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+ui/component/sidebar.py
+    Rangé dans projet final/dihia/ui/component/sidebar.py. Source comparée : Dihia, commit dfbc376. Lire les explications dans Pour_Dihia.
+
+ui/main.py
+    Remplacé dans le projet commun par main.py à la racine ; les adaptations sont expliquées dans Commun_a_tous/EXPLICATIONS/main.txt. Le main de référence vient de Dihia, avec les pages du groupe et Navigator de Nassim.
+
+ui/pages/ajouter_patient_frame.py
+    Rangé dans projet final/dihia/ui/pages/ajouter_patient_frame.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Dihia.
+
+ui/pages/connexion_frame.py
+    Rangé dans projet final/dihia/ui/pages/connexion_frame.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Dihia.
+
+ui/pages/evaluations_frame.py
+    Rangé dans projet final/imene/ui/pages/evaluations_frame.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+ui/pages/gestion_utilisateurs_frame.py
+    Rangé dans projet final/dihia/ui/pages/gestion_utilisateurs_frame.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Dihia.
+
+ui/pages/passage_frame.py
+    Rangé dans projet final/dihia/ui/pages/passage_frame.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Dihia, Pour_Imene.
+
+ui/pages/patients_frame.py
+    Rangé dans projet final/dihia/ui/pages/patients_frame.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Dihia, Pour_Imene.
+
+ui/pages/triage_page.py
+    Rangé dans projet final/imene/ui/pages/triage_page.py. Source comparée : Imene, commit 01f8bd2. Lire les explications dans Pour_Imene.
+
+ui/test_ui.py
+    Fichier de test non inclus dans la livraison simplifiée. Il reste sur la branche ; il n’a pas été effacé sur GitHub.

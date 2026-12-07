@@ -1,0 +1,793 @@
+EXPLICATIONS — main.py
+==============================================================================
+
+AVANT : Branche feature/patients_passages, commit dfbc376fac84b889ecd4d78a9165063cad60b663, fichier ui/main.py.
+APRES : copie exacte de projet final/main.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Structure de connexion/menu de Dihia, complétée pour les pages du groupe et la navigation de Nassim. Le main est un fichier commun de raccordement.
+
+BUT
+Réunir les pages du groupe dans une seule fenêtre et un seul fichier de lancement. La connexion et le menu viennent de Dihia ; la navigation utilise aussi Navigator de Nassim.
+
+CHEMIN
+ui/main.py → main.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+-   1 | 
+    2 | import customtkinter as ctk
+    3 | 
+-   4 | from ui.component.sidebar import creer_sidebar
+-   5 | from ui.pages.connexion_frame import afficher_page_connexion, deconnecter
+-   6 | from ui.pages.gestion_utilisateurs_frame import afficher_page_gestion_utilisateurs
+-   7 | from ui.pages.mon_profil_frame import afficher_page_profil
+-   8 | from ui.pages.patients_frame import afficher_page_patients
+-   9 | 
+-  10 | fenetre = ctk.CTk()
+-  11 | fenetre.title("Gestion des urgences hospitalières")
+-  12 | fenetre.geometry("1200x750")
+-  13 | fenetre.configure(fg_color="#F1F4F9")
+   14 | 
+   15 | 
+-  16 | def afficher_application(utilisateur):
+   17 | 
+-  18 |     # Vider la fenêtre
+-  19 |     for widget in fenetre.winfo_children():
+-  20 |         widget.destroy()
+   21 | 
+-  22 |     # Créer la zone principale AVANT les actions
+-  23 |     main_area = ctk.CTkFrame(
+-  24 |         fenetre,
+-  25 |         fg_color="#F1F4F9",
+-  26 |         corner_radius=0
+-  27 |     )
+-  28 |     main_area.pack(side="right", fill="both", expand=True)
+   29 | 
+-  30 |     # Fonction qui affiche une page dans la zone principale
+-  31 |     def afficher_page(nom_page):
+-  32 | 
+-  33 |         # Vider la page précédente
+-  34 |         for widget in main_area.winfo_children():
+   35 |             widget.destroy()
+   36 | 
+-  37 |         if nom_page == "Accueil":
+-  38 |             titre = ctk.CTkLabel(
+-  39 |                 main_area,
+-  40 |                 text=f"Bienvenue dans UrgenceFlow, {utilisateur.prenom} !",
+-  41 |                 font=("Arial", 22, "bold"),
+-  42 |                 text_color="#09245B"
+-  43 |             )
+-  44 |             titre.pack(pady=20)
+   45 | 
+-  46 |         elif nom_page == "Patients":
+-  47 |             afficher_page_patients(main_area)
+   48 | 
+-  49 |         elif nom_page == "Gestion des utilisateurs":
+-  50 |             afficher_page_gestion_utilisateurs(
+-  51 |                 main_area,
+-  52 |                 utilisateur
+-  53 |             )
+-  54 |         elif nom_page == "Mon profil":
+-  55 |             afficher_page_profil(main_area, utilisateur)
+   56 | 
+-  57 |         else:
+-  58 |             titre = ctk.CTkLabel(
+-  59 |                 main_area,
+-  60 |                 text=f"Page {nom_page} en cours de développement",
+-  61 |                 font=("Arial", 22, "bold"),
+-  62 |                 text_color="#09245B"
+-  63 |             )
+-  64 |             titre.pack(pady=20)
+-  65 | 
+-  66 |     # Actions associées aux boutons de la sidebar
+-  67 |     actions = {
+-  68 |         "Accueil": lambda: afficher_page("Accueil"),
+-  69 |         "Patients": lambda: afficher_page("Patients"),
+-  70 |         "File d'attente": lambda: afficher_page("File d'attente"),
+-  71 |         "Boxes": lambda: afficher_page("Boxes"),
+-  72 |         "Statistiques": lambda: afficher_page("Statistiques"),
+-  73 |         "Gestion des utilisateurs": lambda: afficher_page(
+-  74 |             "Gestion des utilisateurs"
+-  75 |         ),
+-  76 |         "Déconnexion": lambda: deconnecter(
+-  77 |             fenetre,
+-  78 |             afficher_application
+-  79 |         ),
+-  80 |         "Mon profil": lambda: afficher_page("Mon profil"),
+-  81 |     }
+-  82 | 
+-  83 |     # Créer la sidebar
+-  84 |     creer_sidebar(
+-  85 |         fenetre,
+-  86 |         actions,
+-  87 |         utilisateur
+-  88 |     )
+-  89 | 
+-  90 |     # Page affichée par défaut après connexion
+-  91 |     afficher_page("Accueil")
+   92 | 
+   93 | 
+-  94 | afficher_page_connexion(
+-  95 |     fenetre,
+-  96 |     afficher_application
+-  97 | )
+   98 | 
+-  99 | fenetre.mainloop()
+APRES :
+    1 | import customtkinter as ctk
+    2 | 
++   3 | from dihia.database.database import engine
++   4 | from commun.raccordement import preparer_application
++   5 | from ibrahim.file_attente import FileAttente
++   6 | from dihia.models.Passage import Passage
++   7 | from imene.repositories.evaluation import Evaluation
++   8 | from imene.repositories.priorite import PrioriteDB
++   9 | from dihia.ui.component.sidebar import creer_sidebar
++  10 | from ibrahim.ui.pages.boxes_frame import afficher_page_boxes
++  11 | from dihia.ui.pages.connexion_frame import afficher_page_connexion, deconnecter
++  12 | from nassim.ui.pages.dashboard_frame import afficher_page_dashboard
++  13 | from ibrahim.ui.pages.file_attente_frame import afficher_page_file_attente
++  14 | from dihia.ui.pages.gestion_utilisateurs_frame import afficher_page_gestion_utilisateurs
++  15 | from dihia.ui.pages.mon_profil_frame import afficher_page_profil
++  16 | from dihia.ui.pages.patients_frame import afficher_page_patients
++  17 | from nassim.ui.pages.statistiques_frame import afficher_page_statistiques
++  18 | from nassim.ui.navigation import Navigator
+   19 | 
+   20 | 
++  21 | def charger_file(session):
++  22 |     return FileAttente.charger(session, Passage, Evaluation, PrioriteDB)
+   23 | 
+   24 | 
++  25 | def creer_fenetre():
++  26 |     preparer_application()
++  27 |     ctk.set_appearance_mode("light")
++  28 |     fenetre = ctk.CTk()
++  29 |     fenetre.title("UrgenceFlow — Gestion des urgences")
++  30 |     fenetre.geometry("1400x850")
++  31 |     fenetre.minsize(1200, 700)
++  32 |     fenetre.configure(fg_color="#F1F4F9")
+   33 | 
++  34 |     def afficher_application(utilisateur):
++  35 |         for widget in fenetre.winfo_children():
+   36 |             widget.destroy()
+   37 | 
++  38 |         zone = ctk.CTkFrame(fenetre, fg_color="#F1F4F9", corner_radius=0)
++  39 |         navigator = Navigator()
+   40 | 
++  41 |         def afficher_page(nom):
++  42 |             navigator.show_screen(nom)
++  43 |             for widget in zone.winfo_children():
++  44 |                 widget.destroy()
++  45 |             if nom == "Accueil":
++  46 |                 afficher_page_dashboard(zone)
++  47 |             elif nom == "Patients":
++  48 |                 afficher_page_patients(zone)
++  49 |             elif nom == "File d'attente":
++  50 |                 afficher_page_file_attente(zone, engine, charger_file)
++  51 |             elif nom == "Boxes":
++  52 |                 afficher_page_boxes(zone, engine, Passage)
++  53 |             elif nom == "Statistiques":
++  54 |                 afficher_page_statistiques(zone)
++  55 |             elif nom == "Mon profil":
++  56 |                 afficher_page_profil(zone, utilisateur)
++  57 |             elif nom == "Gestion des utilisateurs":
++  58 |                 afficher_page_gestion_utilisateurs(zone, utilisateur)
+   59 | 
++  60 |         actions = {}
++  61 |         for nom in ("Accueil", "Patients", "File d'attente", "Boxes",
++  62 |                     "Statistiques", "Mon profil", "Gestion des utilisateurs"):
++  63 |             navigator.register(nom, nom)
++  64 |             actions[nom] = lambda choix=nom: afficher_page(choix)
++  65 |         actions["Déconnexion"] = lambda: deconnecter(fenetre, afficher_application)
++  66 |         creer_sidebar(fenetre, actions, utilisateur)
++  67 |         zone.pack(side="right", fill="both", expand=True)
++  68 |         afficher_page("Accueil")
+   69 | 
++  70 |     afficher_page_connexion(fenetre, afficher_application)
++  71 |     return fenetre
+   72 | 
+   73 | 
++  74 | def main():
++  75 |     fenetre = creer_fenetre()
++  76 |     fenetre.mainloop()
++  77 |     engine.dispose()
+   78 | 
++  79 | 
++  80 | if __name__ == "__main__":
++  81 |     main()
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 1 — conservée, contexte
+    import customtkinter as ctk
+    Importe CustomTkinter sous le nom court ctk. Cette bibliothèque fournit la fenêtre et les cadres graphiques.
+
+Ligne APRES 3 — ajoutée/modifiée
+    from dihia.database.database import engine
+    Importe le moteur de base de données partagé : les requêtes des différentes parties visent ainsi la même base. Le chemin dihia/database/database.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 4 — ajoutée/modifiée
+    from commun.raccordement import preparer_application
+    Importe la fonction commune qui prépare la base et les données de départ avant la connexion. Le chemin commun/raccordement.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 5 — ajoutée/modifiée
+    from ibrahim.file_attente import FileAttente
+    Importe la classe FileAttente d'Ibrahim, qui classe les passages et permet leur prise en charge. Le chemin ibrahim/file_attente.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 6 — ajoutée/modifiée
+    from dihia.models.Passage import Passage
+    Importe le modèle Passage de Dihia, qui représente une visite d'un patient. Le chemin dihia/models/Passage.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 7 — ajoutée/modifiée
+    from imene.repositories.evaluation import Evaluation
+    Importe le modèle Evaluation d'Imene, qui relie un passage à son score et sa priorité. Le chemin imene/repositories/evaluation.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 8 — ajoutée/modifiée
+    from imene.repositories.priorite import PrioriteDB
+    Importe le modèle PrioriteDB d'Imene, qui contient notamment le niveau P1, P2, P3 ou P4. Le chemin imene/repositories/priorite.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 9 — ajoutée/modifiée
+    from dihia.ui.component.sidebar import creer_sidebar
+    Importe les éléments creer_sidebar. Le chemin dihia/ui/component/sidebar.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 10 — ajoutée/modifiée
+    from ibrahim.ui.pages.boxes_frame import afficher_page_boxes
+    Importe les éléments afficher_page_boxes. Le chemin ibrahim/ui/pages/boxes_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 11 — ajoutée/modifiée
+    from dihia.ui.pages.connexion_frame import afficher_page_connexion, deconnecter
+    Importe les éléments afficher_page_connexion, deconnecter. Le chemin dihia/ui/pages/connexion_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 12 — ajoutée/modifiée
+    from nassim.ui.pages.dashboard_frame import afficher_page_dashboard
+    Importe les éléments afficher_page_dashboard. Le chemin nassim/ui/pages/dashboard_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 13 — ajoutée/modifiée
+    from ibrahim.ui.pages.file_attente_frame import afficher_page_file_attente
+    Importe les éléments afficher_page_file_attente. Le chemin ibrahim/ui/pages/file_attente_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 14 — ajoutée/modifiée
+    from dihia.ui.pages.gestion_utilisateurs_frame import afficher_page_gestion_utilisateurs
+    Importe les éléments afficher_page_gestion_utilisateurs. Le chemin dihia/ui/pages/gestion_utilisateurs_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 15 — ajoutée/modifiée
+    from dihia.ui.pages.mon_profil_frame import afficher_page_profil
+    Importe les éléments afficher_page_profil. Le chemin dihia/ui/pages/mon_profil_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 16 — ajoutée/modifiée
+    from dihia.ui.pages.patients_frame import afficher_page_patients
+    Importe les éléments afficher_page_patients. Le chemin dihia/ui/pages/patients_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 17 — ajoutée/modifiée
+    from nassim.ui.pages.statistiques_frame import afficher_page_statistiques
+    Importe les éléments afficher_page_statistiques. Le chemin nassim/ui/pages/statistiques_frame.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 18 — ajoutée/modifiée
+    from nassim.ui.navigation import Navigator
+    Importe la classe Navigator de Nassim, qui enregistre les pages et mémorise celle sélectionnée. Le chemin nassim/ui/navigation.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 21 — ajoutée/modifiée
+    def charger_file(session):
+    Définit une petite fonction de raccordement qui reçoit la session fournie par la page de file d’attente.
+
+Ligne APRES 22 — ajoutée/modifiée
+        return FileAttente.charger(session, Passage, Evaluation, PrioriteDB)
+    Appelle FileAttente.charger avec la session et les trois modèles réels du groupe. Renvoie l’objet FileAttente obtenu à la page d’Ibrahim.
+
+Ligne APRES 25 — ajoutée/modifiée
+    def creer_fenetre():
+    Regroupe la création et la configuration de la fenêtre dans une fonction. Importer main ne démarre donc pas automatiquement une application.
+
+Ligne APRES 26 — ajoutée/modifiée
+        preparer_application()
+    Prépare l'application avec raccordement.py, qui appelle les fonctions de base conservées chez les membres et l'initialisation des données de départ.
+
+Ligne APRES 27 — ajoutée/modifiée
+        ctk.set_appearance_mode("light")
+    Choisit le thème clair de CustomTkinter pour cette application.
+
+Ligne APRES 28 — ajoutée/modifiée
+        fenetre = ctk.CTk()
+    Crée l’objet qui représente la fenêtre principale.
+
+Ligne APRES 29 — ajoutée/modifiée
+        fenetre.title("UrgenceFlow — Gestion des urgences")
+    Choisit le titre affiché dans la barre de la fenêtre.
+
+Ligne APRES 30 — ajoutée/modifiée
+        fenetre.geometry("1400x850")
+    Donne une taille initiale de 1400 pixels sur 850 à la fenêtre. La taille a été augmentée pour laisser de la place aux tableaux du groupe.
+
+Ligne APRES 31 — ajoutée/modifiée
+        fenetre.minsize(1200, 700)
+    Fixe la taille minimale à 1200 pixels sur 700.
+
+Ligne APRES 32 — ajoutée/modifiée
+        fenetre.configure(fg_color="#F1F4F9")
+    Donne au fond de la fenêtre le gris clair utilisé par les pages du groupe.
+
+Ligne APRES 34 — ajoutée/modifiée
+        def afficher_application(utilisateur):
+    Définit la fonction que la connexion de Dihia appellera après identification. Son paramètre utilisateur reçoit l’objet du compte connecté.
+
+Ligne APRES 35 — ajoutée/modifiée
+            for widget in fenetre.winfo_children():
+    Parcourt les éléments graphiques directement présents dans la fenêtre, dont la page de connexion.
+
+Ligne APRES 36 — conservée, contexte
+                widget.destroy()
+    Retire ces éléments graphiques pour afficher l’application après connexion. Cela ne supprime aucune donnée en base.
+
+Ligne APRES 38 — ajoutée/modifiée
+            zone = ctk.CTkFrame(fenetre, fg_color="#F1F4F9", corner_radius=0)
+    Crée le cadre central dans lequel les pages seront affichées. corner_radius=0 garde des coins droits.
+
+Ligne APRES 39 — ajoutée/modifiée
+            navigator = Navigator()
+    Crée un objet de la classe originale de Nassim pour cette connexion. Il reçoit son dictionnaire de pages et son attribut courant ; une reconnexion créera un nouvel objet.
+
+Ligne APRES 41 — ajoutée/modifiée
+            def afficher_page(nom):
+    Définit la fonction locale qui choisit une page en fonction du nom reçu.
+
+Ligne APRES 42 — ajoutée/modifiée
+                navigator.show_screen(nom)
+    Demande au navigateur de vérifier le nom et de le mémoriser dans courant. Si le nom est inconnu, il lève une erreur avant la suppression des widgets ; les if suivants restent responsables de l'affichage.
+
+Ligne APRES 43 — ajoutée/modifiée
+                for widget in zone.winfo_children():
+    Parcourt les éléments de l’ancienne page présents dans la zone centrale.
+
+Ligne APRES 44 — ajoutée/modifiée
+                    widget.destroy()
+    Retire l’ancienne page avant de construire la nouvelle.
+
+Ligne APRES 45 — ajoutée/modifiée
+                if nom == "Accueil":
+    Vérifie si la page demandée est Accueil.
+
+Ligne APRES 46 — ajoutée/modifiée
+                    afficher_page_dashboard(zone)
+    Construit le tableau de bord de Nassim dans la zone centrale.
+
+Ligne APRES 47 — ajoutée/modifiée
+                elif nom == "Patients":
+    Sinon, vérifie si la page demandée est Patients.
+
+Ligne APRES 48 — ajoutée/modifiée
+                    afficher_page_patients(zone)
+    Construit la page des patients et ses liens vers les passages et évaluations.
+
+Ligne APRES 49 — ajoutée/modifiée
+                elif nom == "File d'attente":
+    Sinon, vérifie si la page demandée est File d’attente.
+
+Ligne APRES 50 — ajoutée/modifiée
+                    afficher_page_file_attente(zone, engine, charger_file)
+    Appelle la page d’Ibrahim avec sa zone d’affichage, le moteur commun et la fonction charger_file définie plus haut.
+
+Ligne APRES 51 — ajoutée/modifiée
+                elif nom == "Boxes":
+    Sinon, vérifie si la page demandée est Boxes.
+
+Ligne APRES 52 — ajoutée/modifiée
+                    afficher_page_boxes(zone, engine, Passage)
+    Appelle la page des boxes d’Ibrahim avec le moteur commun et le vrai modèle Passage de Dihia.
+
+Ligne APRES 53 — ajoutée/modifiée
+                elif nom == "Statistiques":
+    Sinon, vérifie si la page demandée est Statistiques.
+
+Ligne APRES 54 — ajoutée/modifiée
+                    afficher_page_statistiques(zone)
+    Construit la page des statistiques de Nassim.
+
+Ligne APRES 55 — ajoutée/modifiée
+                elif nom == "Mon profil":
+    Sinon, vérifie si la page demandée est Mon profil.
+
+Ligne APRES 56 — ajoutée/modifiée
+                    afficher_page_profil(zone, utilisateur)
+    Ouvre la page du profil en lui transmettant l’objet du compte connecté.
+
+Ligne APRES 57 — ajoutée/modifiée
+                elif nom == "Gestion des utilisateurs":
+    Sinon, vérifie si la page demandée est Gestion des utilisateurs.
+
+Ligne APRES 58 — ajoutée/modifiée
+                    afficher_page_gestion_utilisateurs(zone, utilisateur)
+    Ouvre la gestion des comptes en lui transmettant l’utilisateur connecté, dont le rôle est vérifié par la page.
+
+Ligne APRES 60 — ajoutée/modifiée
+            actions = {}
+    Crée le dictionnaire qui associera chaque nom de bouton à une fonction.
+
+Ligne APRES 61 — ajoutée/modifiée
+            for nom in ("Accueil", "Patients", "File d'attente", "Boxes",
+    Commence la boucle sur les noms des pages du menu. La liste se poursuit sur la ligne suivante.
+
+Ligne APRES 62 — ajoutée/modifiée
+                        "Statistiques", "Mon profil", "Gestion des utilisateurs"):
+    Termine la liste des noms de pages. La boucle s’exécutera une fois pour chaque nom.
+
+Ligne APRES 63 — ajoutée/modifiée
+                navigator.register(nom, nom)
+    À chaque tour de la boucle, enregistre une page dans Navigator : le premier nom est sa clé, le second son titre. Ici ils sont identiques. Toutes les pages sont enregistrées avant l'appel initial à Accueil.
+
+Ligne APRES 64 — ajoutée/modifiée
+                actions[nom] = lambda choix=nom: afficher_page(choix)
+    Pour chaque nom, mémorise une petite fonction dans actions. choix=nom conserve le nom de ce tour de boucle ; au clic, cette fonction appelle afficher_page avec le bon nom.
+
+Ligne APRES 65 — ajoutée/modifiée
+            actions["Déconnexion"] = lambda: deconnecter(fenetre, afficher_application)
+    Associe le bouton Déconnexion à la fonction de Dihia. Elle reçoit la fenêtre et la fonction à rappeler après une connexion ultérieure.
+
+Ligne APRES 66 — ajoutée/modifiée
+            creer_sidebar(fenetre, actions, utilisateur)
+    Construit le menu de Dihia avec les actions et l’utilisateur connecté. Le menu utilise son rôle pour afficher la gestion des utilisateurs.
+
+Ligne APRES 67 — ajoutée/modifiée
+            zone.pack(side="right", fill="both", expand=True)
+    Place la zone centrale à droite du menu et lui donne l’espace disponible.
+
+Ligne APRES 68 — ajoutée/modifiée
+            afficher_page("Accueil")
+    Affiche le tableau de bord par défaut après connexion.
+
+Ligne APRES 70 — ajoutée/modifiée
+        afficher_page_connexion(fenetre, afficher_application)
+    Affiche d’abord la page de connexion de Dihia. En cas de succès, elle appellera afficher_application avec le compte trouvé.
+
+Ligne APRES 71 — ajoutée/modifiée
+        return fenetre
+    Renvoie l’objet fenêtre, pour que la fonction de lancement puisse démarrer sa boucle graphique.
+
+Ligne APRES 74 — ajoutée/modifiée
+    def main():
+    Définit la fonction principale de lancement.
+
+Ligne APRES 75 — ajoutée/modifiée
+        fenetre = creer_fenetre()
+    Crée la fenêtre et récupère l’objet renvoyé par creer_fenetre.
+
+Ligne APRES 76 — ajoutée/modifiée
+        fenetre.mainloop()
+    Démarre la boucle d’événements de Tkinter. Elle permet à la fenêtre de rester ouverte et de réagir aux actions.
+
+Ligne APRES 77 — ajoutée/modifiée
+        engine.dispose()
+    Après la fermeture de la boucle graphique, libère les connexions conservées par le moteur SQLAlchemy.
+
+Ligne APRES 80 — ajoutée/modifiée
+    if __name__ == "__main__":
+    Vérifie si ce fichier est exécuté directement, plutôt qu’importé par un autre fichier.
+
+Ligne APRES 81 — ajoutée/modifiée
+        main()
+    Dans ce cas, appelle la fonction de lancement.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 4
+    from ui.component.sidebar import creer_sidebar
+    Importait creer_sidebar depuis ui/component/sidebar.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 5
+    from ui.pages.connexion_frame import afficher_page_connexion, deconnecter
+    Importait afficher_page_connexion, deconnecter depuis ui/pages/connexion_frame.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 6
+    from ui.pages.gestion_utilisateurs_frame import afficher_page_gestion_utilisateurs
+    Importait afficher_page_gestion_utilisateurs depuis ui/pages/gestion_utilisateurs_frame.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 7
+    from ui.pages.mon_profil_frame import afficher_page_profil
+    Importait afficher_page_profil depuis ui/pages/mon_profil_frame.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 8
+    from ui.pages.patients_frame import afficher_page_patients
+    Importait afficher_page_patients depuis ui/pages/patients_frame.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 10
+    fenetre = ctk.CTk()
+    Créait la fenêtre dès l'import du module. La création est maintenant placée dans creer_fenetre(), appelée lors du lancement.
+
+Ligne AVANT 11
+    fenetre.title("Gestion des urgences hospitalières")
+    Fixait le titre de la fenêtre. La version commune affiche UrgenceFlow — Gestion des urgences.
+
+Ligne AVANT 12
+    fenetre.geometry("1200x750")
+    Fixait la taille initiale à 1200x750. Elle passe à 1400x850 et une taille minimale est ajoutée pour les tableaux.
+
+Ligne AVANT 13
+    fenetre.configure(fg_color="#F1F4F9")
+    Fixait le fond gris clair. Ce réglage est conservé dans creer_fenetre().
+
+Ligne AVANT 16
+    def afficher_application(utilisateur):
+    Définissait l'affichage après connexion au niveau du module. La fonction est maintenant à l'intérieur de creer_fenetre et continue de recevoir l'utilisateur connecté.
+
+Ligne AVANT 18
+        # Vider la fenêtre
+    Commentaire de présentation retiré ou déplacé. Il expliquait le bloc suivant ; Python ne l’exécutait pas.
+
+Ligne AVANT 19
+        for widget in fenetre.winfo_children():
+    Parcourait les widgets à retirer de l'ancienne page. La boucle est conservée avec le nom zone ou imbriquée dans creer_fenetre. Elle ne modifie pas la base.
+
+Ligne AVANT 20
+            widget.destroy()
+    Détruisait un élément graphique de la page précédente. La même opération est conservée dans les boucles de la version actuelle.
+
+Ligne AVANT 22
+        # Créer la zone principale AVANT les actions
+    Commentaire de présentation retiré ou déplacé. Il expliquait le bloc suivant ; Python ne l’exécutait pas.
+
+Ligne AVANT 23
+        main_area = ctk.CTkFrame(
+    Créait le cadre principal nommé main_area. Le cadre correspondant s'appelle maintenant zone et reste propre à l'affichage de l'utilisateur connecté.
+
+Ligne AVANT 24
+            fenetre,
+    Transmettait la fenêtre principale au cadre, à la connexion, au menu ou à la déconnexion ; ces appels sont conservés dans la nouvelle organisation.
+
+Ligne AVANT 25
+            fg_color="#F1F4F9",
+    Fixait le fond gris clair du cadre principal ; le réglage est conservé dans la création de zone.
+
+Ligne AVANT 26
+            corner_radius=0
+    Demandait des coins droits au cadre principal ; le réglage est conservé sur zone.
+
+Ligne AVANT 27
+        )
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 28
+        main_area.pack(side="right", fill="both", expand=True)
+    Plaçait ce cadre à droite. Le même placement est réalisé avec zone.pack après la construction du menu.
+
+Ligne AVANT 30
+        # Fonction qui affiche une page dans la zone principale
+    Commentaire de présentation retiré ou déplacé. Il expliquait le bloc suivant ; Python ne l’exécutait pas.
+
+Ligne AVANT 31
+        def afficher_page(nom_page):
+    Choisissait la page avec le paramètre nom_page. La fonction devient afficher_page(nom) et appelle d'abord Navigator de Nassim.
+
+Ligne AVANT 33
+            # Vider la page précédente
+    Commentaire de présentation retiré ou déplacé. Il expliquait le bloc suivant ; Python ne l’exécutait pas.
+
+Ligne AVANT 34
+            for widget in main_area.winfo_children():
+    Parcourait les widgets à retirer de l'ancienne page. La boucle est conservée avec le nom zone ou imbriquée dans creer_fenetre. Elle ne modifie pas la base.
+
+Ligne AVANT 37
+            if nom_page == "Accueil":
+    Testait le nom de la page demandée. La version actuelle fait le même choix avec nom après la vérification de Navigator et prévoit les vraies pages des quatre membres.
+
+Ligne AVANT 38
+                titre = ctk.CTkLabel(
+    Créait un texte d'accueil ou une page d'attente. L'accueil utilise maintenant le tableau de bord de Nassim et les pages File/Boxes/Statistiques sont branchées.
+
+Ligne AVANT 39
+                    main_area,
+    Transmettait le cadre de la page ; il s'appelle zone dans la version actuelle.
+
+Ligne AVANT 40
+                    text=f"Bienvenue dans UrgenceFlow, {utilisateur.prenom} !",
+    Affichait un message de bienvenue personnalisé. L'accueil affiche maintenant les indicateurs du tableau de bord de Nassim.
+
+Ligne AVANT 41
+                    font=("Arial", 22, "bold"),
+    Réglait la police de ce texte provisoire. La présentation de l'accueil est maintenant gérée par dashboard_frame.py de Nassim.
+
+Ligne AVANT 42
+                    text_color="#09245B"
+    Réglait la couleur du texte provisoire. La page réelle définit maintenant ses propres couleurs.
+
+Ligne AVANT 43
+                )
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 44
+                titre.pack(pady=20)
+    Plaçait le texte provisoire dans le cadre. Les composants de la vraie page gèrent maintenant leur placement.
+
+Ligne AVANT 46
+            elif nom_page == "Patients":
+    Testait le nom de la page demandée. La version actuelle fait le même choix avec nom après la vérification de Navigator et prévoit les vraies pages des quatre membres.
+
+Ligne AVANT 47
+                afficher_page_patients(main_area)
+    Affichait les patients dans main_area. Le même composant reçoit maintenant le cadre nommé zone.
+
+Ligne AVANT 49
+            elif nom_page == "Gestion des utilisateurs":
+    Testait le nom de la page demandée. La version actuelle fait le même choix avec nom après la vérification de Navigator et prévoit les vraies pages des quatre membres.
+
+Ligne AVANT 50
+                afficher_page_gestion_utilisateurs(
+    Ouvrait la gestion des comptes. La même fonction reçoit maintenant zone et utilisateur dans un appel sur une seule ligne.
+
+Ligne AVANT 51
+                    main_area,
+    Transmettait le cadre de la page ; il s'appelle zone dans la version actuelle.
+
+Ligne AVANT 52
+                    utilisateur
+    Transmettait le compte connecté à la fonction appelée ; ce paramètre est conservé.
+
+Ligne AVANT 53
+                )
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 54
+            elif nom_page == "Mon profil":
+    Testait le nom de la page demandée. La version actuelle fait le même choix avec nom après la vérification de Navigator et prévoit les vraies pages des quatre membres.
+
+Ligne AVANT 55
+                afficher_page_profil(main_area, utilisateur)
+    Affichait le profil du compte connecté. La même fonction reçoit zone et utilisateur dans la version actuelle.
+
+Ligne AVANT 57
+            else:
+    Choisissait le cas des pages encore non branchées. Les entrées prévues ont maintenant chacune une fonction de page ; un nom inconnu est refusé par Navigator.
+
+Ligne AVANT 58
+                titre = ctk.CTkLabel(
+    Créait un texte d'accueil ou une page d'attente. L'accueil utilise maintenant le tableau de bord de Nassim et les pages File/Boxes/Statistiques sont branchées.
+
+Ligne AVANT 59
+                    main_area,
+    Transmettait le cadre de la page ; il s'appelle zone dans la version actuelle.
+
+Ligne AVANT 60
+                    text=f"Page {nom_page} en cours de développement",
+    Affichait un texte provisoire pour une page non branchée. Les entrées sont reliées à leurs vraies pages dans la version commune.
+
+Ligne AVANT 61
+                    font=("Arial", 22, "bold"),
+    Réglait la police de ce texte provisoire. La présentation de l'accueil est maintenant gérée par dashboard_frame.py de Nassim.
+
+Ligne AVANT 62
+                    text_color="#09245B"
+    Réglait la couleur du texte provisoire. La page réelle définit maintenant ses propres couleurs.
+
+Ligne AVANT 63
+                )
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 64
+                titre.pack(pady=20)
+    Plaçait le texte provisoire dans le cadre. Les composants de la vraie page gèrent maintenant leur placement.
+
+Ligne AVANT 66
+        # Actions associées aux boutons de la sidebar
+    Commentaire de présentation retiré ou déplacé. Il expliquait le bloc suivant ; Python ne l’exécutait pas.
+
+Ligne AVANT 67
+        actions = {
+    Commençait le dictionnaire des boutons écrit à la main. Le dictionnaire est maintenant rempli par une boucle, qui enregistre aussi les pages dans Navigator.
+
+Ligne AVANT 68
+            "Accueil": lambda: afficher_page("Accueil"),
+    Définissait une entrée du dictionnaire des boutons. La boucle actuelle crée les entrées des pages ; Déconnexion garde une action séparée.
+
+Ligne AVANT 69
+            "Patients": lambda: afficher_page("Patients"),
+    Définissait une entrée du dictionnaire des boutons. La boucle actuelle crée les entrées des pages ; Déconnexion garde une action séparée.
+
+Ligne AVANT 70
+            "File d'attente": lambda: afficher_page("File d'attente"),
+    Définissait une entrée du dictionnaire des boutons. La boucle actuelle crée les entrées des pages ; Déconnexion garde une action séparée.
+
+Ligne AVANT 71
+            "Boxes": lambda: afficher_page("Boxes"),
+    Définissait une entrée du dictionnaire des boutons. La boucle actuelle crée les entrées des pages ; Déconnexion garde une action séparée.
+
+Ligne AVANT 72
+            "Statistiques": lambda: afficher_page("Statistiques"),
+    Définissait une entrée du dictionnaire des boutons. La boucle actuelle crée les entrées des pages ; Déconnexion garde une action séparée.
+
+Ligne AVANT 73
+            "Gestion des utilisateurs": lambda: afficher_page(
+    Définissait une entrée du dictionnaire des boutons. La boucle actuelle crée les entrées des pages ; Déconnexion garde une action séparée.
+
+Ligne AVANT 74
+                "Gestion des utilisateurs"
+    Complétait le nom de la page demandée par cette action ; elle est maintenant créée dans la boucle des noms de pages.
+
+Ligne AVANT 75
+            ),
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 76
+            "Déconnexion": lambda: deconnecter(
+    Définissait une entrée du dictionnaire des boutons. La boucle actuelle crée les entrées des pages ; Déconnexion garde une action séparée.
+
+Ligne AVANT 77
+                fenetre,
+    Transmettait la fenêtre principale au cadre, à la connexion, au menu ou à la déconnexion ; ces appels sont conservés dans la nouvelle organisation.
+
+Ligne AVANT 78
+                afficher_application
+    Transmettait la fonction à rappeler après identification ; ce mécanisme de Dihia est conservé.
+
+Ligne AVANT 79
+            ),
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 80
+            "Mon profil": lambda: afficher_page("Mon profil"),
+    Définissait une entrée du dictionnaire des boutons. La boucle actuelle crée les entrées des pages ; Déconnexion garde une action séparée.
+
+Ligne AVANT 81
+        }
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 83
+        # Créer la sidebar
+    Commentaire de présentation retiré ou déplacé. Il expliquait le bloc suivant ; Python ne l’exécutait pas.
+
+Ligne AVANT 84
+        creer_sidebar(
+    Construisait le menu latéral. La fonction de Dihia est conservée et appelée avec fenetre, actions et utilisateur sur une seule ligne.
+
+Ligne AVANT 85
+            fenetre,
+    Transmettait la fenêtre principale au cadre, à la connexion, au menu ou à la déconnexion ; ces appels sont conservés dans la nouvelle organisation.
+
+Ligne AVANT 86
+            actions,
+    Transmettait les actions des boutons au menu ; la même donnée reste transmise.
+
+Ligne AVANT 87
+            utilisateur
+    Transmettait le compte connecté à la fonction appelée ; ce paramètre est conservé.
+
+Ligne AVANT 88
+        )
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 90
+        # Page affichée par défaut après connexion
+    Commentaire de présentation retiré ou déplacé. Il expliquait le bloc suivant ; Python ne l’exécutait pas.
+
+Ligne AVANT 91
+        afficher_page("Accueil")
+    Demandait la page Accueil ou terminait la définition d'une action de bouton. Les pages sont maintenant enregistrées dans Navigator avant la première demande.
+
+Ligne AVANT 94
+    afficher_page_connexion(
+    Ouvrait la connexion au chargement du module. Le même appel est maintenant dans creer_fenetre pour ne pas démarrer une fenêtre lors d'un simple import.
+
+Ligne AVANT 95
+        fenetre,
+    Transmettait la fenêtre principale au cadre, à la connexion, au menu ou à la déconnexion ; ces appels sont conservés dans la nouvelle organisation.
+
+Ligne AVANT 96
+        afficher_application
+    Transmettait la fonction à rappeler après identification ; ce mécanisme de Dihia est conservé.
+
+Ligne AVANT 97
+    )
+    Fermait un appel, une liste de paramètres ou un dictionnaire commencé au-dessus. La fermeture correspondante est déplacée avec le bloc ou regroupée sur une seule ligne ; elle n'effectue pas d'action indépendante.
+
+Ligne AVANT 99
+    fenetre.mainloop()
+    Démarrait la boucle graphique au niveau du module. Cet appel est maintenant dans main(), suivie de la libération des connexions du moteur.
+
+LIEN ENTRE LES MEMBRES
+Les classes Passage, Evaluation et PrioriteDB sont importées ici, puis transmises à FileAttente.charger. Elles ne deviennent pas disponibles parce que les fichiers seraient dans un même dossier.
+Navigator est le fichier original de Nassim. Trois appels le raccordent : créer un objet, enregistrer les pages, puis valider/mémoriser le nom demandé. L’affichage des pages reste réalisé dans les if/elif.
+Les noms de toutes les pages sont enregistrés pour le navigateur ; les règles de rôle restent appliquées par le menu et par les pages du groupe. Navigator n’est pas un contrôle d’autorisation.

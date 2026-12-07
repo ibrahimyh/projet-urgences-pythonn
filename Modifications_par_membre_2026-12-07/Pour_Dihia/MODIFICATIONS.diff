@@ -1,0 +1,162 @@
+--- AVANT/database/database.py
++++ APRES/dihia/database/database.py
+@@ -1,17 +1,12 @@
+-from sqlmodel import SQLModel, create_engine
++from sqlmodel import SQLModel
+ 
+-from models.Passage import Passage  # noqa: F401
+-from models.patient import Patient  #    # noqa: F401
+-from models.utilisateur import Utilisateur  # noqa: F401
++from commun.raccordement import engine
+ 
+-DATABASE_URL = "sqlite:///urgences.db"
++from dihia.models.Passage import Passage
++from dihia.models.patient import Patient
++from dihia.models.symptomes import Symptome
++from dihia.models.utilisateur import Utilisateur
+ 
+-engine = create_engine(
+-    DATABASE_URL,
+-    echo=True,
+-    connect_args={"check_same_thread": False}
+-)
+ 
+-# Création des tables
+ def create_db_and_tables():
+     SQLModel.metadata.create_all(engine)
+--- AVANT/models/Passage.py
++++ APRES/dihia/models/Passage.py
+@@ -5,7 +5,7 @@
+ 
+ if TYPE_CHECKING:
+     
+-    from models.patient import Patient
++    from dihia.models.patient import Patient
+ 
+ STATUTS = ("EN_ATTENTE", "EN_CONSULTATION", "TERMINE")
+ 
+--- AVANT/models/patient.py
++++ APRES/dihia/models/patient.py
+@@ -3,7 +3,7 @@
+ from sqlmodel import Field, Relationship, Session, SQLModel, select
+ 
+ if TYPE_CHECKING:
+-    from models.Passage import Passage
++    from dihia.models.Passage import Passage
+ 
+ 
+ class Patient(SQLModel, table=True):
+
+
+
+--- AVANT/ui/pages/ajouter_patient_frame.py
++++ APRES/dihia/ui/pages/ajouter_patient_frame.py
+@@ -6,8 +6,8 @@
+ from sqlalchemy.exc import SQLAlchemyError
+ from sqlmodel import Session
+ 
+-from database.database import engine
+-from models.patient import Patient
++from dihia.database.database import engine
++from dihia.models.patient import Patient
+ 
+ 
+ def afficher_formulaire_ajout(parent, retour_liste):
+--- AVANT/ui/pages/connexion_frame.py
++++ APRES/dihia/ui/pages/connexion_frame.py
+@@ -4,8 +4,8 @@
+ import customtkinter as ctk
+ from sqlmodel import Session
+ 
+-from database.database import engine
+-from models.utilisateur import Utilisateur
++from dihia.database.database import engine
++from dihia.models.utilisateur import Utilisateur
+ 
+ 
+ def afficher_page_connexion(parent, callback_connexion):
+--- AVANT/ui/pages/gestion_utilisateurs_frame.py
++++ APRES/dihia/ui/pages/gestion_utilisateurs_frame.py
+@@ -4,8 +4,8 @@
+ import customtkinter as ctk
+ from sqlmodel import Session
+ 
+-from database.database import engine
+-from models.utilisateur import Utilisateur
++from dihia.database.database import engine
++from dihia.models.utilisateur import Utilisateur
+ 
+ 
+ def afficher_page_gestion_utilisateurs(parent, utilisateur_connecte):
+--- AVANT/ui/pages/mon_profil_frame.py
++++ APRES/dihia/ui/pages/mon_profil_frame.py
+@@ -4,8 +4,8 @@
+ import customtkinter as ctk
+ from sqlmodel import Session
+ 
+-from database.database import engine
+-from models.utilisateur import Utilisateur
++from dihia.database.database import engine
++from dihia.models.utilisateur import Utilisateur
+ 
+ 
+ def afficher_page_profil(parent, utilisateur_connecte):
+--- AVANT/ui/pages/passage_frame.py
++++ APRES/dihia/ui/pages/passage_frame.py
+@@ -3,10 +3,10 @@
+ 
+ import customtkinter as ctk
+ from sqlmodel import Session,select
+-from ui.pages.triage_page import afficher_page_triage
+-from repositories.evaluation import Evaluation
+-from database.database import engine
+-from models.Passage import Passage
++from imene.ui.pages.triage_page import afficher_page_triage
++from imene.repositories.evaluation import Evaluation
++from dihia.database.database import engine
++from dihia.models.Passage import Passage
+ 
+ 
+ COULEURS = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#F9A825", "P4": "#388E3C"}
+@@ -24,7 +24,7 @@
+             evaluations = session.exec(
+                 select(Evaluation)
+                 .where(Evaluation.id_passage.in_(ids_passages))
+-                .order_by(Evaluation.date_evaluation)
++                .order_by(Evaluation.date_evaluation, Evaluation.id_evaluation)
+             ).all()
+             for e in evaluations:
+                 priorites[e.id_passage] = f"P{e.id_priorite}"
+--- AVANT/ui/pages/patients_frame.py
++++ APRES/dihia/ui/pages/patients_frame.py
+@@ -5,12 +5,12 @@
+ import customtkinter as ctk
+ from sqlmodel import Session, select
+ 
+-from database.database import engine
+-from models.Passage import Passage
+-from models.patient import Patient
+-from ui.pages.ajouter_patient_frame import afficher_formulaire_ajout
+-from ui.pages.evaluations_frame import afficher_evaluations_patient
+-from ui.pages.passage_frame import (
++from dihia.database.database import engine
++from dihia.models.Passage import Passage
++from dihia.models.patient import Patient
++from dihia.ui.pages.ajouter_patient_frame import afficher_formulaire_ajout
++from imene.ui.pages.evaluations_frame import afficher_evaluations_patient
++from dihia.ui.pages.passage_frame import (
+     afficher_formulaire_passage,
+     afficher_historique_passages,
+ )
+@@ -514,7 +514,10 @@
+                 patient = Patient.obtenir(session, id_patient)
+ 
+                 if patient:
+-                 patient.supprimer_patient(session)
++                    if patient.passages:
++                        messagebox.showwarning("Patient", "Ce patient possède un historique de passages.")
++                        return
++                    patient.supprimer_patient(session)
+                
+ 
+                 else:
