@@ -4,7 +4,6 @@ from commun.raccordement import engine
 
 from dihia.models.Passage import Passage
 from dihia.models.patient import Patient
-from dihia.models.symptomes import Symptome
 from dihia.models.utilisateur import Utilisateur
 
 
