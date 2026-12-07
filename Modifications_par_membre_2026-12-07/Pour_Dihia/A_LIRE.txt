@@ -1,0 +1,31 @@
+POUR DIHIA — MODIFICATIONS DU PROJET COMMUN
+
+Patients, passages, symptômes, utilisateurs, connexion, profils et menu. Les pages patients et passages comprennent aussi les ajouts déjà publiés par Imene.
+
+AVANT : versions publiées identifiées par leur branche et leur commit dans chaque explication.
+APRES : copies exactes des fichiers actuels de projet final, avec leurs nouveaux chemins.
+EXPLICATIONS : différences numérotées puis explication de chaque ligne de code changée, y compris les anciennes lignes remplacées.
+MODIFICATIONS.diff : comparaison ; - correspond à AVANT, + à APRES.
+
+Les fichiers seulement déplacés sont aussi présents et clairement marqués comme inchangés.
+Pour main.py, le raccordement de base, pyproject et le README, lire Commun_a_tous.
+Ces dossiers de relecture ne constituent pas des applications indépendantes. Le projet complet reste projet final.
+Les adaptations locales ne sont pas attribuées à l’auteur du fichier d’origine.
+
+FICHIERS À RELIRE :
+- dihia/database/database.py : lignes adaptées, voir son explication.
+- dihia/models/Passage.py : lignes adaptées, voir son explication.
+- dihia/models/patient.py : lignes adaptées, voir son explication.
+- dihia/models/symptomes.py : code inchangé, chemin conservé ou déplacé.
+- dihia/models/utilisateur.py : code inchangé, chemin conservé ou déplacé.
+- dihia/ui/component/sidebar.py : code inchangé, chemin conservé ou déplacé.
+- dihia/ui/pages/ajouter_patient_frame.py : lignes adaptées, voir son explication.
+- dihia/ui/pages/connexion_frame.py : lignes adaptées, voir son explication.
+- dihia/ui/pages/gestion_utilisateurs_frame.py : lignes adaptées, voir son explication.
+- dihia/ui/pages/mon_profil_frame.py : lignes adaptées, voir son explication.
+- dihia/ui/pages/passage_frame.py : lignes adaptées, voir son explication.
+- dihia/ui/pages/patients_frame.py : lignes adaptées, voir son explication.
+
+INVENTAIRE DE LA BRANCHE
+INVENTAIRE_BRANCHE.txt situe chaque fichier de ta branche : repris, rangé ailleurs, remplacé ou non inclus.
+Aucun fichier n’a été supprimé ou modifié sur GitHub pour préparer ce dossier.

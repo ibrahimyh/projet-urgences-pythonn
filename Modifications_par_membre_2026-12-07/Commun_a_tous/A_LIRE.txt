@@ -1,0 +1,12 @@
+FICHIERS COMMUNS À RELIRE ENSEMBLE
+
+main.py : un seul point de lancement, structure de Dihia avec les vraies pages du groupe et Navigator de Nassim.
+commun/raccordement.py : moteur unique, fonctions de préparation conservées chez les membres et données initiales.
+pyproject.toml : dépendances, commande urgenceflow et dossiers par membre.
+README.md : état du projet, organisation actuelle et tâches encore à finir.
+
+AVANT et APRES contiennent les fichiers complets. EXPLICATIONS indique les numéros exacts de chaque ligne ajoutée ou retirée et explique tout le main et le raccordement.
+Les imports ne sont pas des copies de code : ils donnent accès aux classes et fonctions à leurs nouveaux chemins.
+Le nombre initial de quatre boxes et la règle de la dernière évaluation restent à valider ensemble.
+Le parcours graphique complet collectif reste à effectuer ; les vérifications avec une base temporaire ne le remplacent pas.
+Le code du projet et ses données ne sont pas modifiés par la création de ce rapport. Aucun commit ni push n’a été effectué.

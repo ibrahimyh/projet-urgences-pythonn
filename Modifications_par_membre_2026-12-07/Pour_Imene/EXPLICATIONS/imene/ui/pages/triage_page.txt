@@ -1,0 +1,118 @@
+EXPLICATIONS — imene/ui/pages/triage_page.py
+==============================================================================
+
+AVANT : Branche feature/questionnaire-evaluation, commit 01f8bd20d773fc895b63fb83af49d15bd3415c28, fichier ui/pages/triage_page.py.
+APRES : copie exacte de projet final/imene/ui/pages/triage_page.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Imene. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Expliquer une erreur de sauvegarde à l'utilisateur et ne pas afficher un résultat qui n'a pas été enregistré.
+
+CHEMIN
+ui/pages/triage_page.py → imene/ui/pages/triage_page.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    2 | from tkinter import messagebox
+    3 | 
+    4 | import customtkinter as ctk
+    5 | 
+-   6 | from services.triage import charger_question, passer_evaluation, SEUIL_ARRET
+    7 | 
+    8 | COULEURS = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#F9A825", "P4": "#388E3C"}
+    9 | TEXTES = {
+APRES :
+    2 | from tkinter import messagebox
+    3 | 
+    4 | import customtkinter as ctk
++   5 | from sqlalchemy.exc import SQLAlchemyError
+    6 | 
++   7 | from imene.services.triage import charger_question, passer_evaluation, SEUIL_ARRET
+    8 | 
+    9 | COULEURS = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#F9A825", "P4": "#388E3C"}
+   10 | TEXTES = {
+
+Bloc 2
+AVANT :
+  150 |             if q.id_question in etat["reponses"]
+  151 |         }
+  152 | 
+- 153 |         resultat = passer_evaluation(id_passage, questions, reponses_finales)
+  154 |         niveau = resultat["priorite"]
+  155 | 
+  156 |         for widget in carte.winfo_children():
+APRES :
+  151 |             if q.id_question in etat["reponses"]
+  152 |         }
+  153 | 
++ 154 |         try:
++ 155 |             resultat = passer_evaluation(id_passage, questions, reponses_finales)
++ 156 |         except ValueError as erreur:
++ 157 |             messagebox.showwarning("Questionnaire", str(erreur))
++ 158 |             return
++ 159 |         except SQLAlchemyError:
++ 160 |             messagebox.showerror("Erreur", "L'évaluation n'a pas pu être enregistrée.")
++ 161 |             return
+  162 |         niveau = resultat["priorite"]
+  163 | 
+  164 |         for widget in carte.winfo_children():
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 5 — ajoutée/modifiée
+    from sqlalchemy.exc import SQLAlchemyError
+    Importe le type d’erreur SQLAlchemyError, qui permet de reconnaître une erreur produite pendant une opération sur la base de données.
+
+Ligne APRES 7 — ajoutée/modifiée
+    from imene.services.triage import charger_question, passer_evaluation, SEUIL_ARRET
+    Importe les éléments charger_question, passer_evaluation, SEUIL_ARRET. Le chemin imene/services/triage.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 154 — ajoutée/modifiée
+            try:
+    Commence le bloc dont on veut gérer les erreurs.
+
+Ligne APRES 155 — ajoutée/modifiée
+                resultat = passer_evaluation(id_passage, questions, reponses_finales)
+    Appelle exactement le service d’Imene qui calcule et enregistre l’évaluation. Cet appel existait avant ; il a été déplacé à l’intérieur du try.
+
+Ligne APRES 156 — ajoutée/modifiée
+            except ValueError as erreur:
+    Récupère une ValueError, par exemple si le passage n’existe plus ou n’est plus en attente. L’objet erreur est conservé dans la variable erreur.
+
+Ligne APRES 157 — ajoutée/modifiée
+                messagebox.showwarning("Questionnaire", str(erreur))
+    Affiche le message de cette erreur dans une fenêtre d’avertissement. str(erreur) récupère son texte.
+
+Ligne APRES 158 — ajoutée/modifiée
+                return
+    Arrête la fonction terminer après cet avertissement. L’écran de résultat n’est pas construit puisque la sauvegarde n’a pas réussi.
+
+Ligne APRES 159 — ajoutée/modifiée
+            except SQLAlchemyError:
+    Récupère une erreur liée à la base de données.
+
+Ligne APRES 160 — ajoutée/modifiée
+                messagebox.showerror("Erreur", "L'évaluation n'a pas pu être enregistrée.")
+    Affiche une fenêtre indiquant que l’évaluation n’a pas pu être enregistrée.
+
+Ligne APRES 161 — ajoutée/modifiée
+                return
+    Arrête la fonction après l’échec SQL. Sans cette gestion, une exception pouvait interrompre l’action sans explication dans l’interface.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 6
+    from services.triage import charger_question, passer_evaluation, SEUIL_ARRET
+    Importait charger_question, passer_evaluation, SEUIL_ARRET depuis services/triage.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 153
+            resultat = passer_evaluation(id_passage, questions, reponses_finales)
+    Appelait le calcul et la sauvegarde directement. Le même appel est maintenant dans un try pour traiter ValueError et SQLAlchemyError avant d'afficher un résultat.

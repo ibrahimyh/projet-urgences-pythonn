@@ -1,0 +1,78 @@
+EXPLICATIONS — ibrahim/file_attente.py
+==============================================================================
+
+AVANT : Branche feature/ibrahimyh, commit bda91acb2bd295db03c48a9fb23d5c878bca6564, fichier file_attente.py.
+APRES : copie exacte de projet final/ibrahim/file_attente.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Ibrahim. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver ce fichier dans le dossier du membre et adapter ses imports si nécessaire. Le code métier reste celui de la version de référence.
+
+CHEMIN
+file_attente.py → ibrahim/file_attente.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Les lignes de code changées sont des imports. Les fonctions qui suivent gardent leurs calculs et leur comportement.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    2 | from datetime import datetime
+    3 | from sqlmodel import select
+    4 | 
+-   5 | from consultation import Consultation
+    6 | 
+    7 | 
+    8 | class FileAttente:
+APRES :
+    2 | from datetime import datetime
+    3 | from sqlmodel import select
+    4 | 
++   5 | from ibrahim.consultation import Consultation
+    6 | 
+    7 | 
+    8 | class FileAttente:
+
+Bloc 2
+AVANT :
+   95 |             raise ValueError("Une session est nécessaire pour prendre en charge ce passage.")
+   96 |         try:
+   97 |             if session is not None:
+-  98 |                 from consultation_enregistree import ConsultationEnregistree
+   99 | 
+  100 |                 session.refresh(passage)
+  101 |                 session.refresh(box)
+APRES :
+   95 |             raise ValueError("Une session est nécessaire pour prendre en charge ce passage.")
+   96 |         try:
+   97 |             if session is not None:
++  98 |                 from ibrahim.consultation_enregistree import ConsultationEnregistree
+   99 | 
+  100 |                 session.refresh(passage)
+  101 |                 session.refresh(box)
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 5 — ajoutée/modifiée
+    from ibrahim.consultation import Consultation
+    Importe la classe Consultation d'Ibrahim, qui gère le déroulement d'une consultation. Le chemin ibrahim/consultation.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 98 — ajoutée/modifiée
+                    from ibrahim.consultation_enregistree import ConsultationEnregistree
+    Importe le modèle SQLModel d'Ibrahim qui conserve les consultations dans la base. Le chemin ibrahim/consultation_enregistree.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 5
+    from consultation import Consultation
+    Importait Consultation depuis consultation.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 98
+                    from consultation_enregistree import ConsultationEnregistree
+    Importait ConsultationEnregistree depuis consultation_enregistree.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.

@@ -1,0 +1,364 @@
+--- AVANT/(nouveau)
++++ APRES/commun/raccordement.py
+@@ -0,0 +1,28 @@
++import os
++from pathlib import Path
++
++from sqlmodel import Session, select
++
++from ibrahim.base_donnees import creer_moteur, creer_tables
++
++
++chemin = Path(os.environ.get("URGENCES_DB", Path(__file__).resolve().parents[1] / "urgences.db"))
++engine = creer_moteur(chemin)
++
++
++def preparer_application():
++    from dihia.database.database import create_db_and_tables
++    from imene.repositories.database import creer_base
++    from imene.repositories.donnees_initiales import initialiser_priorites
++    from ibrahim.box import Box
++    from ibrahim.consultation_enregistree import ConsultationEnregistree
++
++    create_db_and_tables()
++    creer_base()
++    creer_tables(engine)
++    initialiser_priorites()
++    with Session(engine) as session:
++        if not session.exec(select(Box)).first():
++            for numero in range(1, 5):
++                session.add(Box(numero, salle="Salle " + str(numero), batiment="A"))
++            session.commit()
+--- AVANT/ui/main.py
++++ APRES/main.py
+@@ -1,99 +1,81 @@
+-
+ import customtkinter as ctk
+ 
+-from ui.component.sidebar import creer_sidebar
+-from ui.pages.connexion_frame import afficher_page_connexion, deconnecter
+-from ui.pages.gestion_utilisateurs_frame import afficher_page_gestion_utilisateurs
+-from ui.pages.mon_profil_frame import afficher_page_profil
+-from ui.pages.patients_frame import afficher_page_patients
+-
+-fenetre = ctk.CTk()
+-fenetre.title("Gestion des urgences hospitalières")
+-fenetre.geometry("1200x750")
+-fenetre.configure(fg_color="#F1F4F9")
++from dihia.database.database import engine
++from commun.raccordement import preparer_application
++from ibrahim.file_attente import FileAttente
++from dihia.models.Passage import Passage
++from imene.repositories.evaluation import Evaluation
++from imene.repositories.priorite import PrioriteDB
++from dihia.ui.component.sidebar import creer_sidebar
++from ibrahim.ui.pages.boxes_frame import afficher_page_boxes
++from dihia.ui.pages.connexion_frame import afficher_page_connexion, deconnecter
++from nassim.ui.pages.dashboard_frame import afficher_page_dashboard
++from ibrahim.ui.pages.file_attente_frame import afficher_page_file_attente
++from dihia.ui.pages.gestion_utilisateurs_frame import afficher_page_gestion_utilisateurs
++from dihia.ui.pages.mon_profil_frame import afficher_page_profil
++from dihia.ui.pages.patients_frame import afficher_page_patients
++from nassim.ui.pages.statistiques_frame import afficher_page_statistiques
++from nassim.ui.navigation import Navigator
+ 
+ 
+-def afficher_application(utilisateur):
++def charger_file(session):
++    return FileAttente.charger(session, Passage, Evaluation, PrioriteDB)
+ 
+-    # Vider la fenêtre
+-    for widget in fenetre.winfo_children():
+-        widget.destroy()
+ 
+-    # Créer la zone principale AVANT les actions
+-    main_area = ctk.CTkFrame(
+-        fenetre,
+-        fg_color="#F1F4F9",
+-        corner_radius=0
+-    )
+-    main_area.pack(side="right", fill="both", expand=True)
++def creer_fenetre():
++    preparer_application()
++    ctk.set_appearance_mode("light")
++    fenetre = ctk.CTk()
++    fenetre.title("UrgenceFlow — Gestion des urgences")
++    fenetre.geometry("1400x850")
++    fenetre.minsize(1200, 700)
++    fenetre.configure(fg_color="#F1F4F9")
+ 
+-    # Fonction qui affiche une page dans la zone principale
+-    def afficher_page(nom_page):
+-
+-        # Vider la page précédente
+-        for widget in main_area.winfo_children():
++    def afficher_application(utilisateur):
++        for widget in fenetre.winfo_children():
+             widget.destroy()
+ 
+-        if nom_page == "Accueil":
+-            titre = ctk.CTkLabel(
+-                main_area,
+-                text=f"Bienvenue dans UrgenceFlow, {utilisateur.prenom} !",
+-                font=("Arial", 22, "bold"),
+-                text_color="#09245B"
+-            )
+-            titre.pack(pady=20)
++        zone = ctk.CTkFrame(fenetre, fg_color="#F1F4F9", corner_radius=0)
++        navigator = Navigator()
+ 
+-        elif nom_page == "Patients":
+-            afficher_page_patients(main_area)
++        def afficher_page(nom):
++            navigator.show_screen(nom)
++            for widget in zone.winfo_children():
++                widget.destroy()
++            if nom == "Accueil":
++                afficher_page_dashboard(zone)
++            elif nom == "Patients":
++                afficher_page_patients(zone)
++            elif nom == "File d'attente":
++                afficher_page_file_attente(zone, engine, charger_file)
++            elif nom == "Boxes":
++                afficher_page_boxes(zone, engine, Passage)
++            elif nom == "Statistiques":
++                afficher_page_statistiques(zone)
++            elif nom == "Mon profil":
++                afficher_page_profil(zone, utilisateur)
++            elif nom == "Gestion des utilisateurs":
++                afficher_page_gestion_utilisateurs(zone, utilisateur)
+ 
+-        elif nom_page == "Gestion des utilisateurs":
+-            afficher_page_gestion_utilisateurs(
+-                main_area,
+-                utilisateur
+-            )
+-        elif nom_page == "Mon profil":
+-            afficher_page_profil(main_area, utilisateur)
++        actions = {}
++        for nom in ("Accueil", "Patients", "File d'attente", "Boxes",
++                    "Statistiques", "Mon profil", "Gestion des utilisateurs"):
++            navigator.register(nom, nom)
++            actions[nom] = lambda choix=nom: afficher_page(choix)
++        actions["Déconnexion"] = lambda: deconnecter(fenetre, afficher_application)
++        creer_sidebar(fenetre, actions, utilisateur)
++        zone.pack(side="right", fill="both", expand=True)
++        afficher_page("Accueil")
+ 
+-        else:
+-            titre = ctk.CTkLabel(
+-                main_area,
+-                text=f"Page {nom_page} en cours de développement",
+-                font=("Arial", 22, "bold"),
+-                text_color="#09245B"
+-            )
+-            titre.pack(pady=20)
+-
+-    # Actions associées aux boutons de la sidebar
+-    actions = {
+-        "Accueil": lambda: afficher_page("Accueil"),
+-        "Patients": lambda: afficher_page("Patients"),
+-        "File d'attente": lambda: afficher_page("File d'attente"),
+-        "Boxes": lambda: afficher_page("Boxes"),
+-        "Statistiques": lambda: afficher_page("Statistiques"),
+-        "Gestion des utilisateurs": lambda: afficher_page(
+-            "Gestion des utilisateurs"
+-        ),
+-        "Déconnexion": lambda: deconnecter(
+-            fenetre,
+-            afficher_application
+-        ),
+-        "Mon profil": lambda: afficher_page("Mon profil"),
+-    }
+-
+-    # Créer la sidebar
+-    creer_sidebar(
+-        fenetre,
+-        actions,
+-        utilisateur
+-    )
+-
+-    # Page affichée par défaut après connexion
+-    afficher_page("Accueil")
++    afficher_page_connexion(fenetre, afficher_application)
++    return fenetre
+ 
+ 
+-afficher_page_connexion(
+-    fenetre,
+-    afficher_application
+-)
++def main():
++    fenetre = creer_fenetre()
++    fenetre.mainloop()
++    engine.dispose()
+ 
+-fenetre.mainloop()
++
++if __name__ == "__main__":
++    main()
+--- AVANT/pyproject.toml
++++ APRES/pyproject.toml
+@@ -7,10 +7,16 @@
+ version = "0.1.0"
+ description = "Simulation pédagogique de la gestion des urgences"
+ requires-python = ">=3.11"
+-dependencies = ["sqlmodel==0.0.50", "customtkinter==6.0.0"]
++dependencies = ["sqlmodel==0.0.50", "customtkinter==6.0.0", "bcrypt==5.0.0"]
++
++[project.scripts]
++urgenceflow = "main:main"
+ 
+ [tool.setuptools]
+-py-modules = ["base_donnees", "box", "consultation", "consultation_enregistree", "file_attente", "exemple"]
++py-modules = ["main"]
+ 
+ [tool.setuptools.packages.find]
+-include = ["ui", "ui.*"]
++include = ["dihia", "dihia.*", "imene", "imene.*", "ibrahim", "ibrahim.*", "nassim", "nassim.*", "commun", "commun.*"]
++
++[tool.setuptools.package-data]
++"imene.data" = ["questions.json"]
+--- AVANT/README.md
++++ APRES/README.md
+@@ -4,7 +4,7 @@
+ 
+ Pour notre projet de Python en L2, on a choisi de faire une application qui simule l'organisation des patients aux urgences.
+ 
+-L'idée est de pouvoir enregistrer un patient, créer un passage lorsqu'il arrive, lui faire remplir un petit questionnaire et lui attribuer une priorité fictive. Ensuite, on veut gérer la file d'attente, les consultations et afficher quelques statistiques.
++On peut enregistrer un patient, créer son passage, remplir un questionnaire et lui attribuer une priorité fictive. La file d'attente permet ensuite de prendre en charge le passage dans un box et de terminer sa consultation. Le tableau de bord et les statistiques lisent les informations enregistrées.
+ 
+ Toutes les données utilisées sont fictives. C'est un projet de cours, pas un logiciel médical.
+ 
+@@ -12,14 +12,16 @@
+ 
+ | Membre | Partie |
+ | --- | --- |
+-| Dihia | Patients, passages et symptômes |
++| Dihia | Patients, passages, symptômes et gestion des utilisateurs |
+ | Imene | Questionnaire, réponses, évaluations et priorités fictives |
+ | Ibrahim | File d'attente, boxes et consultations |
+-| Nassim | Tableau de bord, recherches, statistiques et export CSV |
++| Nassim | Tableau de bord et statistiques |
+ 
+-## Avancement au 3 décembre 2026
++## Avancement au 7 décembre 2026
+ 
+-Les quatre parties ont avancé. On a commencé à reprendre les mêmes fichiers et la même interface, mais le parcours complet reste à assembler et à vérifier. L'archive garde un dossier par partie pour pouvoir retrouver le travail de chacun.
++Les dernières versions publiées des quatre parties sont réunies dans cette version locale. Le questionnaire et l’historique des évaluations sont ceux d’Imene ; le tableau de bord est la nouvelle version de Nassim. La fenêtre principale reprend la connexion et les profils de Dihia, avec les pages des patients, de la file d’attente, des boxes et des statistiques. Le questionnaire s’ouvre depuis la création d’un passage ou son historique.
++
++Les fichiers de base restent séparés : `ibrahim/base_donnees.py` pour la partie d’Ibrahim, `dihia/database/database.py` pour les patients et les pages de Dihia/Nassim, et `imene/repositories/database.py` pour le stockage du questionnaire d’Imene. `commun/raccordement.py` leur fournit le même moteur SQLModel et prépare le démarrage commun. La base SQLite `urgences.db` est créée au démarrage, à la racine du projet lorsqu'on lance les sources. Les quatre priorités et quatre boxes sont préparés si nécessaire. La copie locale utilise la base du groupe, qui contient déjà un administrateur et un compte personnel. On se connecte avec ces comptes existants. Les comptes suivants se créent depuis la gestion des utilisateurs.
+ 
+ ### Patients, passages et symptômes
+ 
+@@ -33,69 +35,71 @@
+ 
+ L'association entre les passages et les symptômes reste à finaliser, ainsi que certains tests complémentaires.
+ 
+-Une interface avec Tkinter et CustomTkinter a été ajoutée pour les patients. Elle comprend la liste, la recherche, l'ajout, la consultation d'une fiche, la modification et la suppression. Les autres pages reprennent son menu latéral, ses couleurs et ses boutons.
++
++L'interface permet de rechercher un patient, de consulter et modifier sa fiche, de créer un passage et de retrouver son historique. La suppression d’un patient qui possède déjà des passages est refusée par l’interface, pour conserver cet historique.
++
++La connexion, les profils et la gestion des utilisateurs reprennent également les fichiers de Dihia. Les mots de passe sont hachés avec bcrypt.
+ 
+ ### Questionnaire et priorités
+ 
+-Le questionnaire charge 13 questions depuis `data/questions.json`. Les réponses donnent un score qui permet d'attribuer une priorité fictive P1, P2, P3 ou P4. Le calcul s'arrête dès que le seuil de P1 est atteint.
++Les 13 questions sont chargées depuis `imene/data/questions.json`. Les fonctions d'Imene calculent le score et enregistrent l'évaluation et les réponses dans la base. Le calcul s'arrête lorsque le seuil de P1 est atteint.
+ 
+-La sauvegarde a été ajoutée avec des modèles SQLModel pour les priorités, les évaluations et les réponses. La fonction `passer_evaluation` calcule le résultat et enregistre les réponses retenues. On peut ensuite retrouver les évaluations d'un passage, leurs réponses et l'historique des évaluations d'un patient. Plusieurs évaluations peuvent être conservées pour un même passage.
++L’écran Tkinter d’Imene présente les questions une par une, avec les boutons Précédent, Suivant et Annuler. Il s’ouvre après la création d’un passage. Si le questionnaire a été abandonné, on peut le reprendre depuis l’historique du passage. Les évaluations et leurs réponses sont consultables depuis l’onglet Évaluations de la fiche patient. Un passage qui n’est plus en attente ne peut pas être évalué.
+ 
+-Un script initialise les quatre priorités dans la base. Des tests ont aussi été ajoutés pour la sauvegarde, les historiques et le calcul avec arrêt anticipé.
+-
+-Il reste à faire l'écran du questionnaire et à relier cette partie à la file d'attente dans l'application commune.
++Plusieurs évaluations peuvent être conservées pour un passage. La file utilise la plus récente ; en cas de date identique, elle prend celle dont l'identifiant est le plus grand.
+ 
+ ### File d'attente, boxes et consultations
+ 
+-La file classe les passages par priorité, puis par date et heure d'arrivée. Si tout est égal, elle conserve l'ordre d'ajout. Elle accepte les priorités sous forme de nombres de 1 à 4 ou de textes comme `P2`. On peut obtenir la liste classée, consulter le prochain passage et retirer un passage. Les doublons et les passages dont le statut n'est pas `EN_ATTENTE` sont refusés à l'ajout.
++La file d'Ibrahim classe les passages par priorité, puis par date et heure d'arrivée. Si tout est égal, elle conserve l'ordre d'ajout. Les passages sans évaluation ne sont pas encore affichés dans cette file.
+ 
+-Un box possède un numéro, une disponibilité, une salle et un bâtiment. On peut l'occuper, le libérer, l'enregistrer, le retrouver par numéro et lister les boxes sauvegardés.
++La page de la file permet de choisir un box libre et de prendre en charge le prochain passage. La consultation, le statut du passage et l'occupation du box sont enregistrés ensemble. Le passage quitte la file après une sauvegarde réussie. En cas d'échec, les écritures sont annulées.
+ 
+-Une consultation associe un passage à un box. Elle garde les heures de début et de fin, permet de calculer sa durée et met à jour le statut du passage. La consultation, le passage et le box sont sauvegardés ensemble. On peut aussi retrouver une consultation et la reprendre après avoir relancé le programme.
++La page des boxes affiche les disponibilités et les consultations en cours. Le bouton de fin termine la consultation, libère le box et passe le passage au statut `TERMINE`. Les consultations en cours sont retrouvées après avoir fermé et relancé le programme.
+ 
+-Des corrections ont été faites sur la prise en charge : le passage enregistré quitte la file après une sauvegarde réussie, et un échec annule les écritures non validées. Une règle dans SQLite empêche d'enregistrer deux consultations en cours sur le même box. Une seule consultation est prévue par passage.
+-
+-Pour un passage enregistré, l'appel est `attente.prendre_en_charge(box, session)`, avec le passage et le box chargés dans cette session. Le début est alors déjà sauvegardé. Pour enregistrer la fin, on appelle `terminer()`, puis `enregistrer(session)`.
+-
+-La première page Tkinter de la file d'attente a été créée dans `ui/pages/file_attente_frame.py`. Pour l'instant, elle contient le fond et le titre. L'affichage des passages, les boutons et l'écran des boxes restent à faire et à brancher dans la fenêtre commune.
++Une règle SQLite empêche deux consultations en cours dans le même box. Une seule consultation est prévue par passage.
+ 
+ ### Tableau de bord et statistiques
+ 
+-Les compteurs donnent les passages par statut, les évaluations par priorité et les boxes libres ou occupés. Ils donnent aussi les consultations en cours ou terminées et le temps d'attente moyen avant le début d'une consultation.
++Le nouveau tableau de bord de Nassim affiche les indicateurs sous forme de cartes et de barres. Ses pages utilisent les modèles d’évaluation et de priorité d’Imene. Les définitions provisoires de ces tables ne sont pas reprises.
+ 
+-L'accueil et les statistiques ont maintenant leurs pages Tkinter et CustomTkinter. Le tableau de bord affiche les compteurs ; la page des statistiques affiche la répartition des évaluations par priorité avec des barres et des couleurs. Les données sont relues toutes les deux secondes.
++Le tableau de bord présente les passages par statut, les boxes occupés, les consultations en cours ou terminées et l'attente moyenne avant la consultation. La page des statistiques affiche la répartition des évaluations par priorité et relit les données toutes les deux secondes.
+ 
+-La navigation relie l'accueil, les patients et les statistiques. Les entrées « File d'attente » et « Boxes » ouvrent encore des pages provisoires. Les anciens écrans Textual sont également conservés dans les fichiers.
++Les compteurs par priorité comptent les évaluations enregistrées, y compris les anciennes évaluations d'un même passage. Ils ne représentent donc pas uniquement les passages de la file actuelle.
+ 
+-Cette partie reprend déjà les classes de consultation et de box, mais certaines copies diffèrent encore des versions les plus récentes. Ses modèles d'évaluation et de priorité sont provisoires. Il faut les remplacer par les modèles communs. Les recherches avancées et l'export CSV restent à compléter.
++## Organisation des fichiers
+ 
+-## Contenu de l'archive
++| Fichier ou dossier | Rôle |
++| --- | --- |
++| `main.py` | Seul fichier de lancement : fenêtre principale, connexion et navigation |
++| `dihia/` | Patients, passages, symptômes, utilisateurs et leurs écrans |
++| `imene/` | Questionnaire, questions JSON, évaluations, priorités et réponses |
++| `ibrahim/` | File d'attente, boxes, consultations et leurs écrans |
++| `nassim/` | Tableau de bord, statistiques, mise en forme et classe de navigation |
++| `commun/raccordement.py` | Moteur partagé et préparation de la base au démarrage |
++| `urgences.db` | Base SQLite commune aux quatre parties |
++| `pyproject.toml` | Dépendances et configuration du projet |
+ 
+-| Dossier | Contenu |
+-| --- | --- |
+-| `membre_1_patients` | Patients, passages, symptômes et interface des patients |
+-| `membre_2_questionnaire` | Questionnaire JSON, calcul, sauvegarde et historiques |
+-| `membre_3_consultations` | File, boxes, consultations et début de la page d'attente |
+-| `membre_4_statistiques` | Tableau de bord, statistiques et navigation Tkinter |
++Chaque membre retrouve ses modèles, ses fonctions et ses écrans dans son dossier. Les fichiers de connexion de chaque partie sont conservés à l'intérieur de ces dossiers et utilisent la même base. Les pages patients et passages rangées chez Dihia comprennent aussi les ajouts d'Imene pour ouvrir le questionnaire et consulter les évaluations. Nassim utilise également la connexion de `dihia/database/database.py`.
+ 
+-Les modèles `Patient` et `Passage` de Dihia sont aussi copiés dans le dossier du questionnaire pour pouvoir l'essayer séparément. Ces deux fichiers sont repris sans modification.
++Ce rangement change les chemins des imports et l'emplacement des fichiers. Les fonctions de l'application gardent le même fonctionnement.
+ 
+-Cette archive présente notre avancement. Les dossiers ont encore des configurations et des modèles à réunir. Les fichiers de base de données générés, les environnements virtuels et les fichiers Git ne sont pas inclus.
++La classe `Navigator` de Nassim, dans `nassim/ui/navigation.py`, est utilisée par le `main.py` pour enregistrer les pages, vérifier leur nom et mémoriser la page sélectionnée. L'affichage reste géré par les fonctions des différentes pages.
++
++Le point de départ est `main.py`. La connexion utilise les comptes déjà créés dans la base du groupe ; aucun nouvel écran de création de compte n’est ajouté au démarrage. La variable d’environnement `URGENCES_DB` permet de choisir une autre base pour les essais. La base du groupe est incluse dans cette copie. L'environnement virtuel et les fichiers Git ne sont pas inclus.
++
++## Vérifications du raccordement
++
++Le parcours a été vérifié avec les derniers services du groupe, une base temporaire et des données fictives : création d'un compte, d'un patient et de passages, questionnaire, dernière évaluation, classement, prise en charge, réouverture, fin de consultation et statistiques. La suppression d’une évaluation et de ses réponses ainsi que la reprise de la priorité précédente ont aussi été vérifiées. Une erreur de sauvegarde a été provoquée pour vérifier que le passage n'est pas perdu et que le box reste libre.
++
++L'installation a été vérifiée séparément, y compris l'accès au fichier JSON depuis un autre dossier. La page de connexion de Dihia a été ouverte avec les fichiers raccordés. Il reste à faire un essai collectif complet par les boutons, avec les versions installées sur les ordinateurs du groupe.
+ 
+ ## Ce qu'il reste à faire
+ 
+-- Réunir les modèles et utiliser une seule configuration de base de données.
+-- Harmoniser les noms, les dates et les règles entre les modules.
+-- Charger automatiquement les passages en attente et leur priorité pour remplir la file.
+-- Décider quelle évaluation fournit la priorité lorsqu'un passage en possède plusieurs.
+-- Terminer l'interface du questionnaire, de la file d'attente et des boxes.
+-- Brancher le démarrage et la fin des consultations sur les boutons.
+-- Remplacer les modèles provisoires utilisés par les statistiques.
+-- Compléter les recherches avancées et l'export CSV.
+-- Vérifier le parcours complet, la fermeture et la reprise du programme sur la base commune.
++- Essayer le parcours graphique complet ensemble et corriger les problèmes relevés.
++- Finaliser l'association entre passages et symptômes.
++- Compléter les recherches avancées et l'export CSV prévus pour la partie statistiques.
++- Valider ensemble la règle de la dernière évaluation et l'initialisation des quatre boxes.
+ 
+ ## Organisation du travail
+ 
+-Chacun travaille sur sa branche personnelle. On prévoit de réunir les modules dans `develop` pour les essayer ensemble, puis de garder une version stable dans `main`.
+-
+-Le README et la répartition des contributions seront mis à jour avec la suite du projet.
++Chacun conserve sa branche personnelle. Cette version locale rassemble les fichiers publiés dans les branches des quatre membres et les adaptations nécessaires au raccordement. Elle reste à relire avec le groupe avant de l'intégrer dans `develop`, puis dans `main` une fois les vérifications terminées.

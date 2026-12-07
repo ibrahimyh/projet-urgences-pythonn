@@ -1,0 +1,134 @@
+EXPLICATIONS — pyproject.toml
+==============================================================================
+
+AVANT : Branche feature/ibrahimyh, commit bda91acb2bd295db03c48a9fb23d5c878bca6564, fichier pyproject.toml.
+APRES : copie exacte de projet final/pyproject.toml.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Configuration/documentation initiale publiée dans la branche d'Ibrahim, mise à jour pour la version commune.
+
+BUT
+Décrire les dépendances de l'application réunie, son unique point de lancement et les nouveaux chemins des dossiers des membres.
+
+CHEMIN
+pyproject.toml → pyproject.toml
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    7 | version = "0.1.0"
+    8 | description = "Simulation pédagogique de la gestion des urgences"
+    9 | requires-python = ">=3.11"
+-  10 | dependencies = ["sqlmodel==0.0.50", "customtkinter==6.0.0"]
+   11 | 
+   12 | [tool.setuptools]
+-  13 | py-modules = ["base_donnees", "box", "consultation", "consultation_enregistree", "file_attente", "exemple"]
+   14 | 
+   15 | [tool.setuptools.packages.find]
+-  16 | include = ["ui", "ui.*"]
+APRES :
+    7 | version = "0.1.0"
+    8 | description = "Simulation pédagogique de la gestion des urgences"
+    9 | requires-python = ">=3.11"
++  10 | dependencies = ["sqlmodel==0.0.50", "customtkinter==6.0.0", "bcrypt==5.0.0"]
++  11 | 
++  12 | [project.scripts]
++  13 | urgenceflow = "main:main"
+   14 | 
+   15 | [tool.setuptools]
++  16 | py-modules = ["main"]
+   17 | 
+   18 | [tool.setuptools.packages.find]
++  19 | include = ["dihia", "dihia.*", "imene", "imene.*", "ibrahim", "ibrahim.*", "nassim", "nassim.*", "commun", "commun.*"]
++  20 | 
++  21 | [tool.setuptools.package-data]
++  22 | "imene.data" = ["questions.json"]
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 1 — conservée, contexte
+    [build-system]
+    Ouvre la section [build-system] de la configuration TOML ; ce sont des réglages, pas des instructions Python exécutées dans une page.
+
+Ligne APRES 2 — conservée, contexte
+    requires = ["setuptools>=61"]
+    Indique la dépendance de construction setuptools. Elle sert à préparer le paquet installable.
+
+Ligne APRES 3 — conservée, contexte
+    build-backend = "setuptools.build_meta"
+    Choisit setuptools comme outil de construction du paquet Python.
+
+Ligne APRES 5 — conservée, contexte
+    [project]
+    Ouvre la section [project] de la configuration TOML ; ce sont des réglages, pas des instructions Python exécutées dans une page.
+
+Ligne APRES 6 — conservée, contexte
+    name = "gestion-urgences"
+    Donne le nom gestion-urgences au paquet installable.
+
+Ligne APRES 7 — conservée, contexte
+    version = "0.1.0"
+    Indique la version déclarée du paquet, 0.1.0.
+
+Ligne APRES 8 — conservée, contexte
+    description = "Simulation pédagogique de la gestion des urgences"
+    Décrit le projet dans les informations du paquet.
+
+Ligne APRES 9 — conservée, contexte
+    requires-python = ">=3.11"
+    Demande Python 3.11 ou une version plus récente.
+
+Ligne APRES 10 — ajoutée/modifiée
+    dependencies = ["sqlmodel==0.0.50", "customtkinter==6.0.0", "bcrypt==5.0.0"]
+    Déclare SQLModel pour les modèles et la base, CustomTkinter pour les écrans et bcrypt pour les mots de passe. Les versions sont celles utilisées pour cette copie.
+
+Ligne APRES 12 — ajoutée/modifiée
+    [project.scripts]
+    Ouvre la section [project.scripts] de la configuration TOML ; ce sont des réglages, pas des instructions Python exécutées dans une page.
+
+Ligne APRES 13 — ajoutée/modifiée
+    urgenceflow = "main:main"
+    Associe la commande urgenceflow à la fonction main du fichier main.py situé à la racine.
+
+Ligne APRES 15 — conservée, contexte
+    [tool.setuptools]
+    Ouvre la section [tool.setuptools] de la configuration TOML ; ce sont des réglages, pas des instructions Python exécutées dans une page.
+
+Ligne APRES 16 — ajoutée/modifiée
+    py-modules = ["main"]
+    Garde main comme seul module Python directement à la racine. Les fichiers des membres sont inclus comme packages par la section suivante.
+
+Ligne APRES 18 — conservée, contexte
+    [tool.setuptools.packages.find]
+    Ouvre la section [tool.setuptools.packages.find] de la configuration TOML ; ce sont des réglages, pas des instructions Python exécutées dans une page.
+
+Ligne APRES 19 — ajoutée/modifiée
+    include = ["dihia", "dihia.*", "imene", "imene.*", "ibrahim", "ibrahim.*", "nassim", "nassim.*", "commun", "commun.*"]
+    Inclut les dossiers dihia, imene, ibrahim, nassim et commun ainsi que leurs sous-dossiers dans le paquet. Les anciens noms de dossiers à la racine sont remplacés par ces chemins.
+
+Ligne APRES 21 — ajoutée/modifiée
+    [tool.setuptools.package-data]
+    Ouvre la section [tool.setuptools.package-data] de la configuration TOML ; ce sont des réglages, pas des instructions Python exécutées dans une page.
+
+Ligne APRES 22 — ajoutée/modifiée
+    "imene.data" = ["questions.json"]
+    Inclut questions.json avec le dossier imene/data, pour que le questionnaire reste disponible après installation.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 10
+    dependencies = ["sqlmodel==0.0.50", "customtkinter==6.0.0"]
+    Déclarait les dépendances de la partie d'Ibrahim. La version réunie ajoute bcrypt pour les comptes de Dihia et conserve les versions SQLModel/CustomTkinter utilisées.
+
+Ligne AVANT 13
+    py-modules = ["base_donnees", "box", "consultation", "consultation_enregistree", "file_attente", "exemple"]
+    Déclarait les modules d'Ibrahim à la racine. Ils sont maintenant dans ibrahim/ ; main reste seul à la racine et les packages des membres sont inclus séparément.
+
+Ligne AVANT 16
+    include = ["ui", "ui.*"]
+    Inclut les dossiers dihia, imene, ibrahim, nassim et commun ainsi que leurs sous-dossiers dans le paquet. Les anciens noms de dossiers à la racine sont remplacés par ces chemins. Ce réglage est remplacé par la configuration montrée dans APRES.

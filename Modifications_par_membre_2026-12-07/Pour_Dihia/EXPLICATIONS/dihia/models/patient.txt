@@ -1,0 +1,52 @@
+EXPLICATIONS — dihia/models/patient.py
+==============================================================================
+
+AVANT : Branche feature/patients_passages, commit dfbc376fac84b889ecd4d78a9165063cad60b663, fichier models/patient.py.
+APRES : copie exacte de projet final/dihia/models/patient.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Dihia. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver ce fichier dans le dossier du membre et adapter ses imports si nécessaire. Le code métier reste celui de la version de référence.
+
+CHEMIN
+models/patient.py → dihia/models/patient.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Les lignes de code changées sont des imports. Les fonctions qui suivent gardent leurs calculs et leur comportement.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    3 | from sqlmodel import Field, Relationship, Session, SQLModel, select
+    4 | 
+    5 | if TYPE_CHECKING:
+-   6 |     from models.Passage import Passage
+    7 | 
+    8 | 
+    9 | class Patient(SQLModel, table=True):
+APRES :
+    3 | from sqlmodel import Field, Relationship, Session, SQLModel, select
+    4 | 
+    5 | if TYPE_CHECKING:
++   6 |     from dihia.models.Passage import Passage
+    7 | 
+    8 | 
+    9 | class Patient(SQLModel, table=True):
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 6 — ajoutée/modifiée
+        from dihia.models.Passage import Passage
+    Importe le modèle Passage de Dihia, qui représente une visite d'un patient. Le chemin dihia/models/Passage.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 6
+        from models.Passage import Passage
+    Importait Passage depuis models/Passage.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.

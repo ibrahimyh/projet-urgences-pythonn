@@ -1,0 +1,29 @@
+EXPLICATIONS — imene/models/questionnaire.py
+==============================================================================
+
+AVANT : Branche feature/questionnaire-evaluation, commit 01f8bd20d773fc895b63fb83af49d15bd3415c28, fichier models/questionnaire.py.
+APRES : copie exacte de projet final/imene/models/questionnaire.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Imene. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver ce fichier dans le dossier du membre et adapter ses imports si nécessaire. Le code métier reste celui de la version de référence.
+
+CHEMIN
+models/questionnaire.py → imene/models/questionnaire.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Le code est repris sans changement. Seul son emplacement dans le projet peut changer.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+Aucune différence de lignes.
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+Aucune ligne de code ajoutée ou modifiée : consulter le nouveau chemin ci-dessus.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+Aucune instruction retirée.

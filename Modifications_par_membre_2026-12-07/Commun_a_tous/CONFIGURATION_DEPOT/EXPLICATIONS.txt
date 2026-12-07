@@ -1,0 +1,23 @@
+CONFIGURATION DU DÉPÔT — .gitignore
+
+AVANT : branche feature/ibrahimyh, commit bda91acb2bd295db03c48a9fb23d5c878bca6564.
+APRES : copie du .gitignore actuel du dossier dev, fournie sous le nom visible gitignore_apres.txt.
+Ce fichier de dépôt est exclu de projet final ; cette annexe documente les règles ajoutées pendant le raccordement.
+
+Chaque numéro ci-dessous correspond à une ligne de gitignore_apres.txt.
+
+Ligne APRES 8
+    *.db
+    Écarte les fichiers dont le nom finit par .db des nouveaux ajouts Git ; cela ne supprime pas un fichier déjà suivi.
+
+Ligne APRES 9
+    *.db-wal
+    Écarte les journaux SQLite WAL, qui peuvent être créés à côté de la base.
+
+Ligne APRES 10
+    *.db-shm
+    Écarte les fichiers SQLite de mémoire partagée associés au mode WAL.
+
+Ligne APRES 11
+    *.db-journal
+    Écarte les journaux temporaires de transaction SQLite.

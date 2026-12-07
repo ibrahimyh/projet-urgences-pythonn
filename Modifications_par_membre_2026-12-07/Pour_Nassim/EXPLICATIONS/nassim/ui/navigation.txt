@@ -1,0 +1,74 @@
+EXPLICATIONS — nassim/ui/navigation.py
+==============================================================================
+
+AVANT : Branche membre4-statistiques, commit a47ecb422c88ae6189fb126c8e1ec78ce9988b0c, fichier ui/navigation.py.
+APRES : copie exacte de projet final/nassim/ui/navigation.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Nassim. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver la classe Navigator originale de Nassim. Le main l'importe, enregistre les sept pages et lui transmet le nom demandé avant d'afficher la page.
+
+CHEMIN
+ui/navigation.py → nassim/ui/navigation.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Le code est repris sans changement. Seul son emplacement dans le projet peut changer.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+Aucune différence de lignes.
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 1 — conservée, contexte
+    class Navigator:
+    Définit la classe Navigator écrite par Nassim. Ce fichier est repris sans modification de son code.
+
+Ligne APRES 2 — conservée, contexte
+        def __init__(self):
+    Initialise chaque nouvel objet Navigator ; self désigne cet objet.
+
+Ligne APRES 3 — conservée, contexte
+            self.ecrans = {}
+    Crée le dictionnaire vide qui associera chaque nom de page à son titre.
+
+Ligne APRES 4 — conservée, contexte
+            self.courant = None
+    Indique qu'aucune page n'a encore été sélectionnée pour ce navigateur.
+
+Ligne APRES 6 — conservée, contexte
+        def register(self, nom, titre):
+    Définit la méthode qui reçoit le nom d'une page et son titre.
+
+Ligne APRES 7 — conservée, contexte
+            self.ecrans[nom] = titre
+    Enregistre le titre dans le dictionnaire à la clé nom. Dans main, nom et titre ont ici la même valeur.
+
+Ligne APRES 9 — conservée, contexte
+        def show_screen(self, nom):
+    Définit la méthode appelée avant l'affichage d'une page. Elle reçoit le nom demandé.
+
+Ligne APRES 10 — conservée, contexte
+            if nom not in self.ecrans:
+    Vérifie si ce nom est absent du dictionnaire des pages enregistrées.
+
+Ligne APRES 11 — conservée, contexte
+                raise ValueError(f"Écran inconnu : {nom}")
+    Dans ce cas, déclenche une erreur avec le nom demandé. Dans main, ce contrôle arrive avant d'effacer la page affichée.
+
+Ligne APRES 12 — conservée, contexte
+            self.courant = nom
+    Mémorise le nom de la page sélectionnée dans cet objet Navigator.
+
+Ligne APRES 13 — conservée, contexte
+            return self.ecrans[nom]
+    Renvoie le titre associé au nom. Notre main utilise la mémorisation et le contrôle ; il n'utilise pas ce titre renvoyé pour dessiner la page.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+Aucune instruction retirée.
+
+Le fichier de Nassim n’a pas été réécrit. Les ajouts nécessaires sont dans le main commun, expliqué dans Commun_a_tous/EXPLICATIONS/main.txt.

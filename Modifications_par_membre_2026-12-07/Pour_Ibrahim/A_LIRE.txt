@@ -1,0 +1,26 @@
+POUR IBRAHIM — MODIFICATIONS DU PROJET COMMUN
+
+File d’attente, boxes, consultations, sauvegarde SQLModel et leurs deux pages. Par rapport au commit publié pris comme référence, les adaptations de ces fichiers sont des chemins d’import, pas une réécriture des fonctions.
+
+AVANT : versions publiées identifiées par leur branche et leur commit dans chaque explication.
+APRES : copies exactes des fichiers actuels de projet final, avec leurs nouveaux chemins.
+EXPLICATIONS : différences numérotées puis explication de chaque ligne de code changée, y compris les anciennes lignes remplacées.
+MODIFICATIONS.diff : comparaison ; - correspond à AVANT, + à APRES.
+
+Les fichiers seulement déplacés sont aussi présents et clairement marqués comme inchangés.
+Pour main.py, le raccordement de base, pyproject et le README, lire Commun_a_tous.
+Ces dossiers de relecture ne constituent pas des applications indépendantes. Le projet complet reste projet final.
+Les adaptations locales ne sont pas attribuées à l’auteur du fichier d’origine.
+
+FICHIERS À RELIRE :
+- ibrahim/base_donnees.py : lignes adaptées, voir son explication.
+- ibrahim/box.py : code inchangé, chemin conservé ou déplacé.
+- ibrahim/consultation.py : lignes adaptées, voir son explication.
+- ibrahim/consultation_enregistree.py : code inchangé, chemin conservé ou déplacé.
+- ibrahim/file_attente.py : lignes adaptées, voir son explication.
+- ibrahim/ui/pages/boxes_frame.py : lignes adaptées, voir son explication.
+- ibrahim/ui/pages/file_attente_frame.py : lignes adaptées, voir son explication.
+
+INVENTAIRE DE LA BRANCHE
+INVENTAIRE_BRANCHE.txt situe chaque fichier de ta branche : repris, rangé ailleurs, remplacé ou non inclus.
+Aucun fichier n’a été supprimé ou modifié sur GitHub pour préparer ce dossier.
