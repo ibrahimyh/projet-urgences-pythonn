@@ -29,3 +29,17 @@ COULEURS_TK = {"P1": "#D32F2F", "P2": "#F57C00", "P3": "#FBC02D", "P4": "#388E3C
 
 def couleur_tk(niveau):
     return COULEURS_TK.get(niveau, "#9E9E9E")
+
+
+def duree_lisible(minutes):
+    """Transforme un nombre de minutes en texte court (8950 -> '6 j 5 h')."""
+    if minutes is None:
+        return "aucune donnée"
+    minutes = round(minutes)
+    if minutes < 60:
+        return f"{minutes} min"
+    heures, reste = divmod(minutes, 60)
+    if heures < 24:
+        return f"{heures} h {reste:02d}"
+    jours, heures = divmod(heures, 24)
+    return f"{jours} j {heures} h"

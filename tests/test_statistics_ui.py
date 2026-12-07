@@ -16,7 +16,7 @@ from services.statistics import (
     count_by_status,
     refresh_dashboard,
 )
-from ui.formatting import couleur_priorite, texte_dashboard, couleur_tk
+from ui.formatting import couleur_priorite, texte_dashboard, couleur_tk, duree_lisible
 from ui.navigation import Navigator
 
 
@@ -178,8 +178,14 @@ def test_texte_dashboard_base_vide():
     session = creer_session()
     donnees = refresh_dashboard(session)
     assert texte_dashboard(donnees) == "Aucun patient enregistré pour l'instant."
-    
+
 
 def test_couleur_tk():
     assert couleur_tk("P1") == "#D32F2F"
     assert couleur_tk("P9") == "#9E9E9E"
+
+def test_duree_lisible():
+    assert duree_lisible(None) == "aucune donnée"
+    assert duree_lisible(45) == "45 min"
+    assert duree_lisible(125) == "2 h 05"
+    assert duree_lisible(8950) == "6 j 5 h"
