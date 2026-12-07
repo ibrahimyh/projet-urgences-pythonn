@@ -41,4 +41,4 @@ Le code sera organisé en plusieurs modules et sous-modules. Les fichiers SQL, J
 
 ## Avancement
 
-Pour l'instant, on prépare le dépôt et l'organisation du groupe. Les fonctionnalités seront ajoutées au fur et à mesure du développement.
+Pour l'instant, on prépare le dépôt et l'organisation du groupe. Les fonctionnalités seront ajoutées au fur et à mesure 
