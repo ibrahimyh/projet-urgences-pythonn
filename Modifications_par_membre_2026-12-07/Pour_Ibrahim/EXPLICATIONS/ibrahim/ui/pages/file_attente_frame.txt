@@ -1,0 +1,52 @@
+EXPLICATIONS — ibrahim/ui/pages/file_attente_frame.py
+==============================================================================
+
+AVANT : Branche feature/ibrahimyh, commit bda91acb2bd295db03c48a9fb23d5c878bca6564, fichier ui/pages/file_attente_frame.py.
+APRES : copie exacte de projet final/ibrahim/ui/pages/file_attente_frame.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Ibrahim. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver ce fichier dans le dossier du membre et adapter ses imports si nécessaire. Le code métier reste celui de la version de référence.
+
+CHEMIN
+ui/pages/file_attente_frame.py → ibrahim/ui/pages/file_attente_frame.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Les lignes de code changées sont des imports. Les fonctions qui suivent gardent leurs calculs et leur comportement.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+    5 | from sqlalchemy.exc import SQLAlchemyError
+    6 | from sqlmodel import Session
+    7 | 
+-   8 | from box import Box
+    9 | 
+   10 | 
+   11 | def afficher_page_file_attente(parent, moteur, charger_file):
+APRES :
+    5 | from sqlalchemy.exc import SQLAlchemyError
+    6 | from sqlmodel import Session
+    7 | 
++   8 | from ibrahim.box import Box
+    9 | 
+   10 | 
+   11 | def afficher_page_file_attente(parent, moteur, charger_file):
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 8 — ajoutée/modifiée
+    from ibrahim.box import Box
+    Importe la classe Box d'Ibrahim, qui représente un box et sa disponibilité. Le chemin ibrahim/box.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 8
+    from box import Box
+    Importait Box depuis box.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.

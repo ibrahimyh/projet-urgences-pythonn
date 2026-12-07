@@ -1,0 +1,82 @@
+INVENTAIRE DES FICHIERS LIVRÉS EN COMPARAISON
+
+database/database.py → dihia/database/database.py
+    Destinataires : Pour_Dihia, Pour_Nassim ; lignes APRES expliquées : 8 ; lignes AVANT expliquées : 11 ; SHA256 APRES : 23ac978626534fe4f46496b603de97bbe56b6944ee789e592b78fa2ed3c1c06b
+models/Passage.py → dihia/models/Passage.py
+    Destinataires : Pour_Dihia ; lignes APRES expliquées : 1 ; lignes AVANT expliquées : 1 ; SHA256 APRES : 1320761d6914e64422488c4115b2397b16671977af5bbd88658c9933b52c276e
+models/patient.py → dihia/models/patient.py
+    Destinataires : Pour_Dihia ; lignes APRES expliquées : 1 ; lignes AVANT expliquées : 1 ; SHA256 APRES : eb586b1d930782ae2234551acfa5d1ffa63934a875543e38c64d9807264f1573
+models/symptomes.py → dihia/models/symptomes.py
+    Destinataires : Pour_Dihia ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : 578fd208aade38c84fef6b1a1cbb44f3531ab13f3c631e1c5398d47f1d0d1c71
+models/utilisateur.py → dihia/models/utilisateur.py
+    Destinataires : Pour_Dihia ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : b5a4cfed5868113b1ec6e9e2c749eb12c02d11a6c6b076c5c1b3daa00a5178a6
+ui/component/sidebar.py → dihia/ui/component/sidebar.py
+    Destinataires : Pour_Dihia ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : f7a644ee36e2008654d0b7fadd7fcf4ee6b8694b144e2e8ab7180f325b393334
+ui/pages/ajouter_patient_frame.py → dihia/ui/pages/ajouter_patient_frame.py
+    Destinataires : Pour_Dihia ; lignes APRES expliquées : 2 ; lignes AVANT expliquées : 2 ; SHA256 APRES : 4534fb7ef40de93d363e1aa5e4a484fa116b29efa792ca21fdc95ed13345956a
+ui/pages/connexion_frame.py → dihia/ui/pages/connexion_frame.py
+    Destinataires : Pour_Dihia ; lignes APRES expliquées : 2 ; lignes AVANT expliquées : 2 ; SHA256 APRES : c71277c374d18e37bb689f345202ab82ac92767ca5c1e9963b7588483681e45b
+ui/pages/gestion_utilisateurs_frame.py → dihia/ui/pages/gestion_utilisateurs_frame.py
+    Destinataires : Pour_Dihia ; lignes APRES expliquées : 2 ; lignes AVANT expliquées : 2 ; SHA256 APRES : ccaeed0402347c62cb914bc36750bd0d21b485eff696560ed5ef15558d56af2c
+ui/pages/mon_profil_frame.py → dihia/ui/pages/mon_profil_frame.py
+    Destinataires : Pour_Dihia ; lignes APRES expliquées : 2 ; lignes AVANT expliquées : 2 ; SHA256 APRES : 4b9afd5b3a8c0eb64e401a7414b8071996fec313a95aa8e3a7fa69004e50c24c
+ui/pages/passage_frame.py → dihia/ui/pages/passage_frame.py
+    Destinataires : Pour_Dihia, Pour_Imene ; lignes APRES expliquées : 5 ; lignes AVANT expliquées : 5 ; SHA256 APRES : 0d2087a83fe4962c6fd8c50607925e01a141b338c88f11c0b98fac3632c6ee81
+ui/pages/patients_frame.py → dihia/ui/pages/patients_frame.py
+    Destinataires : Pour_Dihia, Pour_Imene ; lignes APRES expliquées : 10 ; lignes AVANT expliquées : 7 ; SHA256 APRES : 30dd2d501f7d6d374152e3977b19d07194aeea12a06d975d7f2b0bb68f9dc703
+models/questionnaire.py → imene/models/questionnaire.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : 330e4a61c193c452d0b7d6d6f18d9cb75662724f8d94b53cd43aaea1aa94cb6c
+repositories/database.py → imene/repositories/database.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 12 ; lignes AVANT expliquées : 8 ; SHA256 APRES : 63bcbd75a0c4deb5c53c5679a65893eefaa4475474c25ca96157f922c6af1d20
+repositories/donnees_initiales.py → imene/repositories/donnees_initiales.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 2 ; lignes AVANT expliquées : 2 ; SHA256 APRES : 06ead0c5cd4e3efc5778148d3b01a251e5425198801300f1d1ebd04fd45c2d93
+repositories/evaluation.py → imene/repositories/evaluation.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : c36163493b377efe18f9043e3037e7ff53ff8305358b1ed50d9651417df7cd0a
+repositories/priorite.py → imene/repositories/priorite.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : c2f40995090d372acbe55f7db74f7aecdb34376c0010eed7570683a992244299
+repositories/reponse.py → imene/repositories/reponse.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : faa8627f39caaa6649e1c471e40447bc094158237a510aa1ee12734ab06b2a58
+repositories/triage_repo.py → imene/repositories/triage_repo.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 11 ; lignes AVANT expliquées : 5 ; SHA256 APRES : f040efae8a1029d42da5b24ff238c4d213fe9ce4cc2176fc8ad85fe14247e32c
+services/triage.py → imene/services/triage.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 7 ; lignes AVANT expliquées : 4 ; SHA256 APRES : 2562c50fc449a74c3f8552032f06a1e2c11f0baee2223e9d034057c5dd6ee0c1
+data/questions.json → imene/data/questions.json
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : e1d4f34d7841418834fff1f97de4a0afceb6554858240fc2c9a4ee7a4c575190
+ui/pages/triage_page.py → imene/ui/pages/triage_page.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 10 ; lignes AVANT expliquées : 2 ; SHA256 APRES : 057f5f7b05cee0015bff9ecddac46002d0e9d4d73619e51fdf621984fdac4180
+ui/pages/evaluations_frame.py → imene/ui/pages/evaluations_frame.py
+    Destinataires : Pour_Imene ; lignes APRES expliquées : 6 ; lignes AVANT expliquées : 6 ; SHA256 APRES : 5aff422919102104d0f76ec9fc3abd4d462dfebe5c59d17f707aaf358f5409a0
+base_donnees.py → ibrahim/base_donnees.py
+    Destinataires : Pour_Ibrahim ; lignes APRES expliquées : 1 ; lignes AVANT expliquées : 1 ; SHA256 APRES : 738e8bb5da3af2869b167eca94c0ec524d90b9df975fefa6aa578a8e5fdfa01f
+box.py → ibrahim/box.py
+    Destinataires : Pour_Ibrahim ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : 5af4655375d413fc436f11fa4e8a346aa4ad418596138c5a9c67f6df489f135f
+consultation.py → ibrahim/consultation.py
+    Destinataires : Pour_Ibrahim ; lignes APRES expliquées : 1 ; lignes AVANT expliquées : 1 ; SHA256 APRES : 36dd03094c9872a15e7f13b7826524d568bdf8e095e8f47ca5ae424bbffdbd92
+consultation_enregistree.py → ibrahim/consultation_enregistree.py
+    Destinataires : Pour_Ibrahim ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : 8fdb8026af0d5c60c6c3d715355808c05ddc9cd9215b0bf79f4ff5277ac1490a
+file_attente.py → ibrahim/file_attente.py
+    Destinataires : Pour_Ibrahim ; lignes APRES expliquées : 2 ; lignes AVANT expliquées : 2 ; SHA256 APRES : d218cabf61f92b978917826c2e2843d7f3a57d4f66e79d5565de8756e8bfa98f
+ui/pages/boxes_frame.py → ibrahim/ui/pages/boxes_frame.py
+    Destinataires : Pour_Ibrahim ; lignes APRES expliquées : 3 ; lignes AVANT expliquées : 3 ; SHA256 APRES : 37fed4488409522728a2419b74958a029ba8cfaacf9d6a9d74af5b1980ba8285
+ui/pages/file_attente_frame.py → ibrahim/ui/pages/file_attente_frame.py
+    Destinataires : Pour_Ibrahim ; lignes APRES expliquées : 1 ; lignes AVANT expliquées : 1 ; SHA256 APRES : 512335502b369efa8d025077c68ba3d7b494291ccb1ac3dedfe763a170822a2b
+services/statistics.py → nassim/services/statistics.py
+    Destinataires : Pour_Nassim ; lignes APRES expliquées : 5 ; lignes AVANT expliquées : 5 ; SHA256 APRES : 493c1344b449008a72b190c13ee5760d7fa086e7ec147bdc4e5938cd979c254e
+ui/formatting.py → nassim/ui/formatting.py
+    Destinataires : Pour_Nassim ; lignes APRES expliquées : 0 ; lignes AVANT expliquées : 0 ; SHA256 APRES : 0103ff7310af8db3084ab6ef29ea30df37be35ee42529930fee38c2d219d8d06
+ui/pages/dashboard_frame.py → nassim/ui/pages/dashboard_frame.py
+    Destinataires : Pour_Nassim ; lignes APRES expliquées : 4 ; lignes AVANT expliquées : 4 ; SHA256 APRES : 2a3fc635a01cfe0cea79d34234227a41d336bbcbda13abf63c712baa2bedb71c
+ui/pages/statistiques_frame.py → nassim/ui/pages/statistiques_frame.py
+    Destinataires : Pour_Nassim ; lignes APRES expliquées : 4 ; lignes AVANT expliquées : 4 ; SHA256 APRES : 8fa0b0b959483da543958136b71033e63b0228e50fa019c8ccfbd99aad4bc35d
+(nouveau) → commun/raccordement.py
+    Destinataires : Commun_a_tous ; lignes APRES expliquées : 21 ; lignes AVANT expliquées : 0 ; SHA256 APRES : 55120b70a99ccaafafe16c7334cee3463ca13a12f6dd672c445de60a0199f0af
+ui/main.py → main.py
+    Destinataires : Commun_a_tous ; lignes APRES expliquées : 67 ; lignes AVANT expliquées : 78 ; SHA256 APRES : 9ebfdedf286598cfd79f7ecb285831d4861140c44142f09f2afd2dd7b4feb25f
+pyproject.toml → pyproject.toml
+    Destinataires : Commun_a_tous ; lignes APRES expliquées : 17 ; lignes AVANT expliquées : 3 ; SHA256 APRES : 210ca122b653480af72381ce5ede56294950a16f6b9e737609b2b96b001159c4
+README.md → README.md
+    Destinataires : Commun_a_tous ; lignes APRES expliquées : 41 ; lignes AVANT expliquées : 40 ; SHA256 APRES : 96047d171adb71ac44c42cdd3c638d54212e0ffa2346429f22b10321a9ddbf38
+ui/navigation.py → nassim/ui/navigation.py
+    Destinataires : Pour_Nassim ; lignes APRES expliquées : 11 ; lignes AVANT expliquées : 0 ; SHA256 APRES : 298c4a1df7fe4620bb713c4a4ff394b22f9122bcf3401f083dc573bc2c3bf450
+
+La base urgences.db est volontairement exclue de ce dossier de comparaison.

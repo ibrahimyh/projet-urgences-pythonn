@@ -1,0 +1,143 @@
+EXPLICATIONS — imene/repositories/database.py
+==============================================================================
+
+AVANT : Branche feature/questionnaire-evaluation, commit d7cd7bebe8ff6221a2ba98d09f6ae34753893b77, fichier repositories/database.py. Il s'agit du fichier initial d'Imene, restauré pour conserver son organisation ; il n'est plus présent à ce chemin dans sa dernière branche.
+APRES : copie exacte de projet final/imene/repositories/database.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Fichier initial d'Imene restauré, avec son moteur remplacé par le moteur commun.
+
+BUT
+Restaurer le fichier initial d'Imene avec sa fonction creer_base, en utilisant le même moteur que les autres parties.
+
+CHEMIN
+repositories/database.py → imene/repositories/database.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+
+Bloc 1
+AVANT :
+-   1 | from sqlmodel import SQLModel,create_engine
+-   2 | from  repositories.priorite import PrioriteDB
+-   3 | from repositories.evaluation import Evaluation
+-   4 | from repositories.reponse import ReponseDB
+-   5 | from models.patient import Patient
+-   6 | from models.Passage import Passage
+    7 | 
+    8 | 
+-   9 | engine = create_engine("sqlite:///urgences.db")
+   10 | 
+   11 | 
+   12 | def creer_base():
+   13 |     SQLModel.metadata.create_all(engine)
+   14 | 
+-  15 | if __name__=="__main__":
+   16 |     creer_base()
+   17 |     print("base créér")
+APRES :
++   1 | from sqlmodel import SQLModel
+    2 | 
++   3 | from commun.raccordement import engine
+    4 | 
++   5 | from imene.repositories.priorite import PrioriteDB
++   6 | from imene.repositories.evaluation import Evaluation
++   7 | from imene.repositories.reponse import ReponseDB
++   8 | from dihia.models.patient import Patient
++   9 | from dihia.models.Passage import Passage
+   10 | 
+   11 | 
+   12 | def creer_base():
+   13 |     SQLModel.metadata.create_all(engine)
+   14 | 
++  15 | 
++  16 | if __name__ == "__main__":
+   17 |     creer_base()
+   18 |     print("base créér")
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+
+Ligne APRES 1 — ajoutée/modifiée
+    from sqlmodel import SQLModel
+    Importe SQLModel pour créer les tables, comme dans le fichier de base initial d'Imene.
+
+Ligne APRES 3 — ajoutée/modifiée
+    from commun.raccordement import engine
+    Importe le moteur de base de données partagé : les requêtes des différentes parties visent ainsi la même base. Le chemin commun/raccordement.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 5 — ajoutée/modifiée
+    from imene.repositories.priorite import PrioriteDB
+    Importe le modèle PrioriteDB d'Imene, qui contient notamment le niveau P1, P2, P3 ou P4. Le chemin imene/repositories/priorite.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 6 — ajoutée/modifiée
+    from imene.repositories.evaluation import Evaluation
+    Importe le modèle Evaluation d'Imene, qui relie un passage à son score et sa priorité. Le chemin imene/repositories/evaluation.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 7 — ajoutée/modifiée
+    from imene.repositories.reponse import ReponseDB
+    Importe le modèle ReponseDB d'Imene, qui enregistre les réponses d'une évaluation. Le chemin imene/repositories/reponse.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 8 — ajoutée/modifiée
+    from dihia.models.patient import Patient
+    Importe le modèle Patient de Dihia. Le chemin dihia/models/patient.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 9 — ajoutée/modifiée
+    from dihia.models.Passage import Passage
+    Importe le modèle Passage de Dihia, qui représente une visite d'un patient. Le chemin dihia/models/Passage.py tient compte du rangement par membre. Cet import ne recopie pas les classes.
+
+Ligne APRES 12 — conservée, contexte
+    def creer_base():
+    Conserve la fonction creer_base du fichier d'Imene.
+
+Ligne APRES 13 — conservée, contexte
+        SQLModel.metadata.create_all(engine)
+    Crée les tables manquantes des modèles déclarés, sans effacer les tables ou données existantes.
+
+Ligne APRES 16 — ajoutée/modifiée
+    if __name__ == "__main__":
+    Vérifie si ce fichier a été lancé directement.
+
+Ligne APRES 17 — conservée, contexte
+        creer_base()
+    Dans ce cas, appelle sa fonction creer_base.
+
+Ligne APRES 18 — conservée, contexte
+        print("base créér")
+    Conserve le message affiché dans le terminal par le fichier d'origine lorsque son lancement direct est terminé.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+
+Ligne AVANT 1
+    from sqlmodel import SQLModel,create_engine
+    Importait SQLModel et create_engine pour créer un moteur dans ce fichier. SQLModel est conservé ; la création du moteur est désormais faite une seule fois par le raccordement.
+
+Ligne AVANT 2
+    from  repositories.priorite import PrioriteDB
+    Importait PrioriteDB depuis repositories/priorite.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 3
+    from repositories.evaluation import Evaluation
+    Importait Evaluation depuis repositories/evaluation.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 4
+    from repositories.reponse import ReponseDB
+    Importait ReponseDB depuis repositories/reponse.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 5
+    from models.patient import Patient
+    Importait Patient depuis models/patient.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 6
+    from models.Passage import Passage
+    Importait Passage depuis models/Passage.py. Le nouvel import indique le dossier du membre ou remplace cet élément par le raccordement commun.
+
+Ligne AVANT 9
+    engine = create_engine("sqlite:///urgences.db")
+    Créait un moteur local à ce fichier. Cette création est remplacée par l'import du moteur commun, exposé sous le même nom engine.
+
+Ligne AVANT 15
+    if __name__=="__main__":
+    Reconnaissait le lancement direct du fichier. La condition est conservée avec un espacement différent.

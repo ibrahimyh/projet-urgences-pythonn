@@ -1,0 +1,29 @@
+EXPLICATIONS — dihia/models/utilisateur.py
+==============================================================================
+
+AVANT : Branche feature/patients_passages, commit dfbc376fac84b889ecd4d78a9165063cad60b663, fichier models/utilisateur.py.
+APRES : copie exacte de projet final/dihia/models/utilisateur.py.
+Les numéros de ligne désignent les copies AVANT et APRES de ce dossier.
+
+ATTRIBUTION
+Partie rangée chez Dihia. Les modifications de raccordement sont distinctes du code d’origine.
+
+BUT
+Conserver ce fichier dans le dossier du membre et adapter ses imports si nécessaire. Le code métier reste celui de la version de référence.
+
+CHEMIN
+models/utilisateur.py → dihia/models/utilisateur.py
+Un déplacement n'est pas une nouvelle fonction. Un changement d'import sert à retrouver le bon fichier.
+
+Le code est repris sans changement. Seul son emplacement dans le projet peut changer.
+
+PASSAGES AVANT / APRES AVEC NUMEROS
+Aucune différence de lignes.
+
+EXPLICATION DE CHAQUE LIGNE AJOUTEE OU MODIFIEE — APRES
+Les lignes de contexte des fichiers communs et de Navigator sont aussi expliquées.
+Les lignes vides servent à espacer le texte : elles ne sont pas exécutées.
+Aucune ligne de code ajoutée ou modifiée : consulter le nouveau chemin ci-dessus.
+
+EXPLICATION DES LIGNES RETIREES OU REMPLACEES — AVANT
+Aucune instruction retirée.

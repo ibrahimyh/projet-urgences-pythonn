@@ -1,0 +1,81 @@
+--- AVANT/database/database.py
++++ APRES/dihia/database/database.py
+@@ -1,17 +1,12 @@
+-from sqlmodel import SQLModel, create_engine
++from sqlmodel import SQLModel
+ 
+-from models.Passage import Passage  # noqa: F401
+-from models.patient import Patient  #    # noqa: F401
+-from models.utilisateur import Utilisateur  # noqa: F401
++from commun.raccordement import engine
+ 
+-DATABASE_URL = "sqlite:///urgences.db"
++from dihia.models.Passage import Passage
++from dihia.models.patient import Patient
++from dihia.models.symptomes import Symptome
++from dihia.models.utilisateur import Utilisateur
+ 
+-engine = create_engine(
+-    DATABASE_URL,
+-    echo=True,
+-    connect_args={"check_same_thread": False}
+-)
+ 
+-# Création des tables
+ def create_db_and_tables():
+     SQLModel.metadata.create_all(engine)
+--- AVANT/services/statistics.py
++++ APRES/nassim/services/statistics.py
+@@ -1,11 +1,11 @@
+ from datetime import datetime
+ from sqlmodel import func, select
+ 
+-from box import Box
+-from models.evaluation import Evaluation
+-from models.Passage import STATUTS, Passage
+-from models.priorite import Priorite
+-from consultation_enregistree import ConsultationEnregistree
++from ibrahim.box import Box
++from imene.repositories.evaluation import Evaluation
++from dihia.models.Passage import STATUTS, Passage
++from imene.repositories.priorite import PrioriteDB as Priorite
++from ibrahim.consultation_enregistree import ConsultationEnregistree
+ 
+ NIVEAUX = ("P1", "P2", "P3", "P4")
+ 
+
+--- AVANT/ui/pages/dashboard_frame.py
++++ APRES/nassim/ui/pages/dashboard_frame.py
+@@ -4,10 +4,10 @@
+ from sqlalchemy.exc import SQLAlchemyError
+ from sqlmodel import Session
+ 
+-from database.database import engine
+-from models.patient import Patient  # noqa: F401  (Passage est lié à Patient)
+-from services.statistics import NIVEAUX, refresh_dashboard
+-from ui.formatting import couleur_tk, duree_lisible
++from dihia.database.database import engine
++from dihia.models.patient import Patient  # noqa: F401  (Passage est lié à Patient)
++from nassim.services.statistics import NIVEAUX, refresh_dashboard
++from nassim.ui.formatting import couleur_tk, duree_lisible
+ 
+ FOND = "#F1F4F9"
+ BLEU = "#09245B"
+--- AVANT/ui/pages/statistiques_frame.py
++++ APRES/nassim/ui/pages/statistiques_frame.py
+@@ -4,10 +4,10 @@
+ from sqlalchemy.exc import SQLAlchemyError
+ from sqlmodel import Session
+ 
+-from database.database import engine
+-from models.patient import Patient  # noqa: F401  (Passage est lié à Patient)
+-from services.statistics import NIVEAUX, count_by_priority
+-from ui.formatting import couleur_tk
++from dihia.database.database import engine
++from dihia.models.patient import Patient  # noqa: F401  (Passage est lié à Patient)
++from nassim.services.statistics import NIVEAUX, count_by_priority
++from nassim.ui.formatting import couleur_tk
+ 
+ FOND = "#F1F4F9"
+ BLEU = "#09245B"
+
