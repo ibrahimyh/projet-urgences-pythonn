@@ -1,4 +1,6 @@
-.venv/
+# Fichiers Python compilés
 __pycache__/
-*.pyc
-*.db
+*.py[cod]
+
+# Environnement virtuel
+.venv/

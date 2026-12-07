@@ -28,7 +28,9 @@ def creer_sidebar(parent, actions=None, utilisateur=None):
         "Patients",
         "File d'attente",
         "Boxes",
-        "Statistiques"
+        "Statistiques",
+        "Mon profil"
+
     ]
 
     # Ajouter ce menu uniquement pour l'administrateur
