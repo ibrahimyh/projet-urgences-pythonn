@@ -2,6 +2,7 @@ import customtkinter as ctk
 
 
 def creer_sidebar(parent, actions=None):  # CHANGEMENT 1 : on reçoit les actions des boutons
+def creer_sidebar(parent, actions=None, utilisateur=None):
     actions = actions or {}
 
     sidebar = ctk.CTkFrame(
@@ -27,12 +28,17 @@ def creer_sidebar(parent, actions=None):  # CHANGEMENT 1 : on reçoit les action
         "Patients",
         "File d'attente",
         "Boxes",
-        "Statistiques"
+        "Statistiques",
+        "Mon profil"
+
     ]
+
+    # Ajouter ce menu uniquement pour l'administrateur
+    if utilisateur and utilisateur.est_admin():
+        menus.append("Gestion des utilisateurs")
 
     # Création des boutons
     for menu in menus:
-
         bouton = ctk.CTkButton(
             sidebar,
             text=menu,
@@ -44,8 +50,25 @@ def creer_sidebar(parent, actions=None):  # CHANGEMENT 1 : on reçoit les action
             font=("Arial", 16, "bold"),
             anchor="w",
             command=actions.get(menu)  # CHANGEMENT 2 : le bouton lance son action
+            command=actions.get(menu)
         )
 
         bouton.pack(fill="x", padx=12, pady=6)
+
+    return sidebar
+    # Déconnexion
+    bouton_deconnexion = ctk.CTkButton(
+        sidebar,
+        text="Déconnexion",
+        height=45,
+        corner_radius=10,
+        fg_color="#FCE4E4",
+        hover_color="#F5CACA",
+        text_color="#D9534F",
+        font=("Arial", 16, "bold"),
+        anchor="w",
+        command=actions.get("Déconnexion")
+    )
+    bouton_deconnexion.pack(side="bottom", fill="x", padx=12, pady=20)
 
     return sidebar

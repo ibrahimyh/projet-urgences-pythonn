@@ -7,6 +7,11 @@ class Box(SQLModel, table=True):
 
     def __init__(self, numero, libre=True):
         super().__init__(numero=numero, libre=libre)
+    salle: str = ""
+    batiment: str = ""
+
+    def __init__(self, numero, libre=True, salle="", batiment=""):
+        super().__init__(numero=numero, libre=libre, salle=salle, batiment=batiment)
 
     def occuper(self):
         if self.libre:

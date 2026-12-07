@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from sqlmodel import Field, Relationship, Session, SQLModel, select
 
 if TYPE_CHECKING:
+    
     from models.patient import Patient
 
 STATUTS = ("EN_ATTENTE", "EN_CONSULTATION", "TERMINE")
@@ -17,6 +18,7 @@ class Passage(SQLModel, table=True):
     date_arrivee: date = Field(default_factory=date.today)
     heure_arrivee: time = Field(
         default_factory=lambda: datetime.now().time().replace(microsecond=0))
+    
 
    
 
