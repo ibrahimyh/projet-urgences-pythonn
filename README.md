@@ -26,8 +26,8 @@ On est quatre dans le groupe. Voici la répartition prévue pour le moment :
 
 | Membre | Nom et prénom | Partie prévue |
 | --- | --- | --- |
-| 1 | À compléter | Patients, passages et symptômes |
-| 2 | À compléter | Questionnaire, réponses et priorités fictives |
+| 1 | À compléter| Patients, passages et symptômes |
+| 2 | Khimouzi imene| Questionnaire, réponses et priorités fictives |
 | 3 | À compléter | File d'attente, box et consultations |
 | 4 | À compléter | Tableau de bord, recherches, statistiques et export CSV |
 
@@ -41,4 +41,4 @@ Le code sera organisé en plusieurs modules et sous-modules. Les fichiers SQL, J
 
 ## Avancement
 
-Pour l'instant, on prépare le dépôt et l'organisation du groupe. Les fonctionnalités seront ajoutées au fur et à mesure du développement.
+Pour l'instant, on prépare le dépôt et l'organisation du groupe. Les fonctionnalités seront ajoutées au fur et à mesure 
