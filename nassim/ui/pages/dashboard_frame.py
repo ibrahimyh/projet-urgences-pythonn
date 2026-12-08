@@ -154,7 +154,7 @@ def afficher_page_dashboard(parent):
     )
     texte_en_cours.pack(anchor="w", padx=24, pady=(4, 20))
 
-    # ---------- Mise à jour ----------
+    #Mise à jour
     def actualiser():
         if not message.winfo_exists():  # la page a été quittée
             return
