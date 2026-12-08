@@ -9,7 +9,7 @@ from dihia.models.Passage import Passage
 NUMERO = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
 
 
-def enregistrer_evaluation(id_passage, score, niveau, reponses): #c les donnee que l'utilisateur insére
+def enregistrer_evaluation(id_passage, score, niveau, reponses): #résultat de questionnaire
     """ reponses = liste d'objets ReponseDB """
     with Session(engine) as session:
         passage = session.get(Passage, id_passage)
@@ -36,33 +36,6 @@ def enregistrer_evaluation(id_passage, score, niveau, reponses): #c les donnee q
         session.commit()
         return id_evaluation
 
-# if __name__== "__main__" :
-#     reponses = [
-#     ReponseDB(id_evaluation=0, id_question=1, libelle_reponse="Oui", points=0),
-#     ReponseDB(id_evaluation=0, id_question=2, libelle_reponse="Difficile", points=10),
-    
-#     ]
-#     reponses2= [
-#         ReponseDB(id_evaluation=0, id_question=1, libelle_reponse="Oui", points=0),
-#         ReponseDB(id_evaluation=0, id_question=2, libelle_reponse="Difficile", points=10),
-#     ]
-
-
-#     numero = enregistrer_evaluation(
-#         id_passage=1,
-#         score=10,
-#         niveau="P2",
-#         reponses=reponses,
-#     )
-#     numero = enregistrer_evaluation(
-#             id_passage=1,
-#             score=10,
-#             niveau="P2",
-#             reponses=reponses2,
-#         )
-
-
-#     print("Évaluation enregistrée, numéro :", numero)
 
 
 
@@ -111,6 +84,7 @@ def lire_historique_patient(nom_patient):
 
 
 def historique_passage(id_passage):
+
     """Évaluations d'un passage (la plus récente d'abord), avec leurs réponses."""
     with Session(engine) as session:
         requete = (select(Evaluation)
@@ -140,6 +114,7 @@ def reponses_evaluation(id_evaluation):
 
 
 # une fonction qui supprime evaluation
+
 def supprimer_evaluation(id_evaluation):
     with Session(engine) as session:
         evaluation = session.get(Evaluation, id_evaluation)
@@ -150,9 +125,9 @@ def supprimer_evaluation(id_evaluation):
             select(ReponseDB).where(ReponseDB.id_evaluation == id_evaluation)
         ).all()
         for reponse in reponses:
-            session.delete(reponse)
+            session.delete(reponse) # on supprime les réponses une par une
 
-        session.flush()
-        session.delete(evaluation)
-        session.commit()
+        session.flush() #envoie ces suppressions à la base avant de continuer
+        session.delete(evaluation) #supprime ensuite l'evaluation
+        session.commit() #valide l'ensemble et on renvoie true
         return True
