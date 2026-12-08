@@ -11,20 +11,21 @@ SEUIL_ARRET = 15
 def charger_question(chemin=None):
     if chemin is None:
         chemin = Path(__file__).resolve().parents[1] / "data" / "questions.json"
-    # utf-8 pour pouvoir lire les accents
+    # utf-8 pour pouvoir lire les caractères accentués
     # avec with le fichier se ferme automatiquement
     with open(chemin,encoding="utf-8") as f:
-        # lit le contenu de f et le transforme en (json.load)=>dictionnaire python  puis on range le resultat dans data
+
+        # lit le fichier JSON et convertit son contenu en objet python 
         data = json.load(f)
         
 
     # on recupere le id_questionnaire dans questionnaire 
-    # id_questionnaire=1 tjr
-    id_questionnaire=data["questionnaire"]["id_questionnaire"]
-    question=[] #conteneur de tout les question et leur reponses
+    # id_questionnaire=1 toujours
+    id_questionnaire = data["questionnaire"]["id_questionnaire"]
+    question = [] # une liste qui contient tout les question et leur choix
     for q in data["questions"]:
         question.append(Question(
-            id_question=q["id_question"],#le cote droit c le contenue de data ou bien json 
+            id_question=q["id_question"],
             id_questionnaire=id_questionnaire,
             libelle=q["libelle"],
             ordre_dans_questionnaire=q["ordre"],
@@ -92,7 +93,7 @@ def passer_evaluation(id_passage, questions, reponses):
         objets.append(ReponseDB(id_evaluation=0, id_question=q.id_question,
                                 libelle_reponse=choix, points=points))
         total += points
-        if total >= SEUIL_ARRET:      # même arrêt que dans le calcul du score
+        if total >= SEUIL_ARRET:      
             break
 
     id_evaluation = enregistrer_evaluation(
