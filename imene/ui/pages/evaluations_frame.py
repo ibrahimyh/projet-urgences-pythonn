@@ -18,6 +18,8 @@ def afficher_evaluations_patient(parent, id_patient, retour_fiche=None):
 
     with Session(engine) as session:
         passages = Passage.historique_patient(session, id_patient)
+
+        # recuperer les identifiant de tous les passagers
         ids_passages = [p.id_passage for p in passages]
 
         evaluations = []
@@ -38,9 +40,12 @@ def afficher_evaluations_patient(parent, id_patient, retour_fiche=None):
                 for e in lignes
             ]
 
+
+    # supprimer les anciens widgets avant d'afficher le contenu
     for widget in parent.winfo_children():
         widget.destroy()
 
+    # vérifier si le patient posséde des evaluations
     if not evaluations:
         ctk.CTkLabel(
             parent,
@@ -49,7 +54,8 @@ def afficher_evaluations_patient(parent, id_patient, retour_fiche=None):
             font=("Arial", 14)
         ).pack(pady=30)
         return
-
+    
+    # creer une zone défilante pour afficher les evaluations
     tableau = ctk.CTkScrollableFrame(parent, fg_color="white", corner_radius=12)
     tableau.pack(fill="both", expand=True, padx=10, pady=10)
 
@@ -66,6 +72,7 @@ def afficher_evaluations_patient(parent, id_patient, retour_fiche=None):
     for i, (nom, largeur) in enumerate(colonnes):
         tableau.grid_columnconfigure(i, weight=largeur, uniform="col")
 
+    # creer l'en-tête du tableau
     entete = tk.Frame(tableau, bg="#DCE6F1")
     entete.grid(row=0, column=0, columnspan=nb_colonnes, sticky="ew")
 
@@ -76,15 +83,20 @@ def afficher_evaluations_patient(parent, id_patient, retour_fiche=None):
             font=("Arial", 12, "bold"), pady=12
         ).grid(row=0, column=i, sticky="ew", padx=3)
 
+    # fonction permettant de consulter les reponses d'une evaluation
     def voir_details(id_evaluation):
+
         libelles = {q.id_question: q.libelle for q in charger_question()}
 
+        # Récupérer les réponses enregistrées pour cette évaluation
         with Session(engine) as session:
             reponses = session.exec(
                 select(ReponseDB)
                 .where(ReponseDB.id_evaluation == id_evaluation)
                 .order_by(ReponseDB.id_question)
             ).all()
+
+            # Préparer les réponses sous forme de lignes de texte
             lignes = [
                 f"{libelles.get(r.id_question, r.id_question)} : "
                 f"{r.libelle_reponse} ({r.points} pts)"

@@ -14,13 +14,17 @@ TEXTES = {
     "P4": "Non urgent",
 }
 
-
+  # Affiche le questionnaire dans la zone "parent" pour le passage id_passage.
+  # "retour" est la fonction appelée à la fin (ou si on annule) pour revenir à la fiche.
 def afficher_page_triage(parent, id_passage, retour):
 
+    # Supprimer les anciens widgets de la page
     for widget in parent.winfo_children():
         widget.destroy()
 
     questions = charger_question()
+
+     # Stocker la position actuelle et les réponses déjà données
     etat = {"index": 0, "reponses": {}}
     var_choix = tk.StringVar(value="")
 
@@ -87,6 +91,8 @@ def afficher_page_triage(parent, id_passage, retour):
 
     def score_jusqu_ici():
         total = 0
+
+        # Calculer le score des réponses données jusqu'à la question actuelle
         for q in questions[:etat["index"] + 1]:
             choix = etat["reponses"].get(q.id_question)
             if choix:
@@ -94,11 +100,14 @@ def afficher_page_triage(parent, id_passage, retour):
         return total
 
     def afficher_question():
+        # Récupérer la question correspondant à l'index actuel
         question = questions[etat["index"]]
         derniere = etat["index"] == len(questions) - 1
 
+        # Restaurer la réponse déjà sélectionnée si elle existe
         var_choix.set(etat["reponses"].get(question.id_question, ""))
 
+         # Mettre à jour la progression et le texte de la question
         label_progression.configure(
             text=f"Question {etat['index'] + 1} / {len(questions)}"
         )
@@ -106,24 +115,33 @@ def afficher_page_triage(parent, id_passage, retour):
 
         for widget in zone_choix.winfo_children():
             widget.destroy()
+
+         # Afficher les choix possibles sous forme de boutons radio   
         for texte in question.choix:
             ctk.CTkRadioButton(
                 zone_choix, text=texte, value=texte, variable=var_choix,
                 font=("Arial", 15), text_color="#26364A"
             ).pack(anchor="w", pady=8)
 
+        # Désactiver le bouton précédent sur la première question
         bouton_precedent.configure(
             state="disabled" if etat["index"] == 0 else "normal"
         )
+
+        # Adapter le texte du bouton selon la position dans le questionnaire
         bouton_suivant.configure(text="Terminer" if derniere else "Suivant")
 
     def precedent():
         if etat["index"] == 0:
             return
+        
         question = questions[etat["index"]]
         choix = var_choix.get()
+
+         # Sauvegarder la réponse avant de revenir à la question précédente
         if choix:
             etat["reponses"][question.id_question] = choix
+
         etat["index"] -= 1
         afficher_question()
 
@@ -138,6 +156,8 @@ def afficher_page_triage(parent, id_passage, retour):
         etat["reponses"][question.id_question] = choix
 
         derniere = etat["index"] == len(questions) - 1
+
+        # Terminer si le seuil d'arrêt est atteint ou si c'est la dernière question
         if score_jusqu_ici() >= SEUIL_ARRET or derniere:
             terminer()
         else:
@@ -145,6 +165,10 @@ def afficher_page_triage(parent, id_passage, retour):
             afficher_question()
 
     def terminer():
+         # On n'envoie que les réponses jusqu'à la question actuelle : si l'utilisateur
+         # est revenu en arrière puis s'est arrêté plus tot  les anciennes réponses
+         # situées plus loin ne doivent pas être enregistrées
+
         reponses_finales = {
             q.id_question: etat["reponses"][q.id_question]
             for q in questions[:etat["index"] + 1]

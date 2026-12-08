@@ -36,19 +36,19 @@ def charger_question(chemin=None):
     return sorted(question,key=lambda q:q.ordre_dans_questionnaire)
 
     
-def calcul_score(question,reponses):
+def calcul_score(questions,reponses):
     score=0
-    for q in question:
-        # verfication de reponses
+    for q in questions:
+        # récupérer la réponse
         reponse=reponses.get(q.id_question)
 
-        if not q.verifier_reponses(reponse): #question obligatoire
+        if not q.verifier_reponses(reponse): #verifier que la réponse à la question obligatoire est valide
             raise ValueError(
-                f"Question {q.id_question} : réponse manquante ou invalide" #soit none soit vide
+                f"Question {q.id_question} : réponse manquante ou invalide" 
             )
         if reponse is None or str(reponse).strip()=="":
-            continue #question facultatif sans reponse question non obligatoire
-        # calculer score
+            continue # ignorer une question facultative sans reponse
+        # ajouter les points de la reponse au score
         score = score + q.point_pour(reponse)
         if score >= SEUIL_ARRET:
             break
